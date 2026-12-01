@@ -75,6 +75,15 @@ docker compose exec araclar python araclar/a12_arama.py                         
 docker compose exec araclar python araclar/a12_arama.py --sorgu "ihracatımızdan"
 ```
 
+## 7. Portal (isteğe bağlı; adım 4 ve 6'dan sonra)
+```
+docker compose --profile arama --profile servis --profile portal up -d --build
+```
+http://localhost:8000 — arama (Elasticsearch), gündem ve uyarılar (MongoDB). Bellek darsa akış ile ES'i aynı anda açmadan önce başka kapsayıcıları durdurun.
+
+## Rapor ve sunum PDF'i
+`bash docs/pdf_uret.sh` (pandoc + Edge) → `docs/BSM461_Proje_2A_G231210017.pdf` ve `…_sunum.pdf`.
+
 ## Kanıt haritası (`kanit/`)
 `ortam.png` · `senaryo.txt` · `olcumler.csv` (bütün ölçümler) · `explain-1/2.txt` · `delta-history.txt` · `akis-progress-*.jsonl`
 (Spark akış ilerleme kayıtları) · `uyari-gecikmesi.txt` · `kirilma-K1…K7-*.log`, `kirilma-a6-cache-oom.log`, `kirilma-a10-update-bellek.md`

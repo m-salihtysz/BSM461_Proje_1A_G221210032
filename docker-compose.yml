@@ -167,6 +167,18 @@ services:
     volumes:
       - mongo-veri:/data/db
 
+  # ── Portal (bizim): FastAPI + tek sayfa ──────────────────────────────────
+  portal:
+    build: ./portal
+    image: bsm461-portal:1
+    container_name: bsm461-portal
+    profiles: ["portal"]
+    environment:
+      ES_ADRES: "http://elasticsearch:9200"
+      MONGO_ADRES: "mongodb://mongo:27017"
+    ports:
+      - "127.0.0.1:8000:8000"     # yalnızca bu bilgisayar: kimlik doğrulama yok
+
 volumes:
   mongo-veri:
   kafka-veri:

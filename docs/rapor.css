@@ -1,0 +1,10 @@
+@page { size: A4; margin: 16mm 15mm; }
+body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.28; color: #111; max-width: none; margin: 0; padding: 0; }
+h1 { font-size: 18pt; } h2 { font-size: 14.5pt; border-bottom: 1px solid #888; margin: 14pt 0 5pt; } h3 { font-size: 12pt; margin: 9pt 0 3pt; }
+h2, h3 { break-after: avoid; } p { margin: 4pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0; font-size: 11pt; line-height: 1.15; }
+th, td { border: 1px solid #999; padding: 2px 4px; vertical-align: top; text-align: left; overflow-wrap: anywhere; } th { background: #eee; } tr { break-inside: avoid; }
+colgroup { display: none; } header#title-block-header { display: none; }
+pre { font-size: 7.4pt; line-height: 1.15; white-space: pre; background: #f6f6f6; padding: 4px; break-inside: avoid; overflow: hidden; } code { font-size: 9.5pt; }
+img { max-width: 72%; max-height: 72mm; display: block; margin: 3pt auto; } blockquote { margin: 3pt 0; color: #444; } figure { margin: 0; } figcaption { display: none; }
+img[alt="Omurga şeması"] { max-width: 100%; width: 100%; max-height: none; }

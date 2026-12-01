@@ -53,37 +53,24 @@ analizörlü Elasticsearch indeksine taşıyor.
 
 **Şekil 3.1 — Omurga şeması (H1 §12) bizim sistemimiz için**
 
-```
- ①Olay kaynağı          ②Toplama               ③Günlük/Kuyruk          ④Akış işleme                ⑦Servis deposu      ⑧Sunum
- uretici.py ──────────▶ Kafka üretici ───────▶ Kafka 4.0.0 (KRaft) ──▶ Spark 3.5.3 Structured ──▶ MongoDB 7.0 ──────▶ Portal
- (--sablon haber,        acks=all,              konu: haberler           Streaming                   gündem, kategori    FastAPI + React
-  --grup G231210017)     idempotent              bölüm: 4                 pencere 1 sa/1 dk · 1 dk     hızı, uyarılar      (/api/gundem,
-      │                                         anahtar: kaynak          watermark 30 dk                 (A9)                 /api/news)
-      │                                                                                                    ▲                  ▲
-      │  --toplu                                                                                           │                  │
-      └───────────────▶ ⑤Ham depolama ─────────▶ ⑥Toplu işleme ───────────────────────────────────────────┤                  │
-                        SeaweedFS 4.48 (S3)      Spark 3.5.3 + Delta 3.2.1                                  │                  │
-                        s3://ham/haber/          temizleme → kaynaklar.csv join → toplulaştırma             │                  │
-                        tarih=…/ (JSON)          → s3://tablolar (Delta) ────────────────────────────────────┘                  │
-                                                 → Elasticsearch 8.15.3 (Türkçe analizör, A12) ─────────────────────────────────┘
-```
+![Omurga şeması](omurga.svg)
 
 | Kutu | Bileşen ve sürüm | Neden bu bileşen | Karar adımı |
 |---|---|---|---|
 | ① Olay kaynağı | `araclar/uretici.py` (kit) | Yönerge: üreticiyi siz yazmazsınız | — |
-| ② Toplama | Kafka üretici istemcisi, `acks=all` + idempotent (kit varsayılanı) | Kayıp sınırı ≤ %0,1 → onaysız yazma (acks=0) riskli; bedeli ölçülecek | A11 |
+| ② Toplama | Kafka üretici istemcisi, `acks=all` + idempotent (kit varsayılanı) | Kayıp sınırı ≤ %0,1 → onaysız yazma (acks=0) riskli; bedeli ölçüldü (§8.1) | A11 |
 | ③ Kuyruk | Apache Kafka 4.0.0, KRaft (ZooKeeper yok) | Üretici hızlı/tüketici yavaşken tampon; aynı olayı birden çok tüketici okur (H1 §12) | A11: bölüm sayısı, anahtar |
 | ④ Akış işleme | Spark 3.5.3 Structured Streaming | Toplu hatla aynı motor ve DataFrame API'si; olay zamanı + watermark desteği | A11 |
 | ⑤ Ham depolama | SeaweedFS 4.48 (S3 uyumlu), JSON | Z1: 365 gün × 70,63 GB/gün = 25,78 TB → ucuz, büyüyen nesne deposu | A6: biçim, dizin düzeni |
 | ⑥ Toplu işleme | Spark 3.5.3 + Delta Lake 3.2.1 | Z1: tam tarama tek makinede 57,3 sa → paralel okuma; Delta = atomik teslim (H4 §6.4) | A8, A10 |
 | ⑦ Servis deposu | MongoDB 7.0 (akış sonuçları) · Elasticsearch 8.15.3 (arama) | Servis p99 ≤ 200 ms; "ihracatımızdan" araması Türkçe analizör ister | A9, A12 |
-| ⑧ Sunum | Portal: FastAPI + React | Canlı gösterim; Gemini özeti kapalı | P1–P2 |
+| ⑧ Sunum | Portal: FastAPI + tek HTML sayfası (`portal/`) | Canlı gösterim; React derlemesi bu kadar küçük arayüz için gereksiz | §11 K6 |
 
-**Kit sadeleştirmesi (raporda açıkça belirtilecek):** gerçek sistemde ham kopya Kafka'dan S3'e bir
+**Kit sadeleştirmesi:** gerçek sistemde ham kopya Kafka'dan S3'e bir
 bağlayıcıyla (ör. bir sink işi) akardı; kitte ham geçmiş veri `uretici.py --toplu` ile **doğrudan** S3'e
 yazılıyor. Yani ⑤'e giden ok bizde ②'den değil, ①'den çıkıyor.
 
-**Tablo 3.1 — Garanti tablosu (H3 §10: her ok için üç soru) — iskelet**
+**Tablo 3.1 — Garanti tablosu (H3 §10: her ok için üç soru)**
 
 | Ok | ① Kaç kopya (kit → üretim) | ② Sıra garantisi | ③ Ağ bölünürse | Teslim garantisi |
 |---|---|---|---|---|
@@ -95,7 +82,7 @@ yazılıyor. Yani ⑤'e giden ok bizde ②'den değil, ①'den çıkıyor.
 | ⑤ → ⑥ S3 → Spark toplu | — | Gerekmez (toplu) | İş başarısız olur, baştan çalıştırılır (ham veri duruyor, H1 §12) | Yeniden çalıştırılabilir; dönüşümler belirlenimci olmalı (H5 §11) |
 | ⑥ → Delta tablosu | 1 → 3 | — | Delta commit atomik: S3 yazma ortasında durdu → sürüm 1 aynen (K2); `kill -9` sonrası eski sürüm aynen okundu (4.990.083 satır, §5.3) | Atomik teslim (Delta günlüğü) |
 | ⑥ → Elasticsearch | 1 düğüm, replika 0 → 3 düğüm, replika 1 | — | ES kapalıyken arama 25–35 s askıda kalıp hata verdi (K6) | `_id` satır özetinden (belirlenimci): aynı 100.000 haber ikinci kez yüklenince artış 0 belge |
-| ⑦ → ⑧ servis → portal | — | — | İstemci zaman aşımı şart (K6) | — |
+| ⑦ → ⑧ servis → portal | Kopya yok (durumsuz) | — | Depo kapalıysa 2,2 s'de 503 + ileti; öteki panel çalışır (K6) | Yalnızca okuma |
 
 **Tablo 3.2 — Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken**
 
@@ -180,7 +167,7 @@ bölümlemesiyle yalnızca ilgili günleri okumak. Kit tek makinede çalışır;
   anahtar `kaynak` kalırsa en büyük kaynak (%49,9) tek Kafka bölümüne yüklenir.
 - *100×:* 2,58 PB/yıl; tepe 163,5 MB/s **tek bir 1 Gb/s ağ kartını aşar** → Kafka birden çok aracıya
   (broker) yayılmalı; anahtar `kaynak` kalırsa yükün yarısı (~82 MB/s) tek bölüme, yani tek aracıya düşer, bu
-  yüzden anahtar değişikliği zorunlu hâle gelir. Elasticsearch günde 21,6 milyar belgeyi indeksleyemez; çok
+  yüzden anahtar değişikliği zorunlu hâle gelir. Günde 21,6 milyar belge tek Elasticsearch düğümüne bırakılamaz (ölçmedik); çok
   düğümlü küme ve muhtemelen 365 gün yerine daha kısa bir "aranabilir" süre (eski veri yalnızca S3'te) gerekir.
 
 ## 5. Depolama — Z2, Z4, Z7
@@ -621,26 +608,26 @@ alıyor (diğer konular %3,9).
 ## 11. Bu sistem nerede kırılır? — Z11
 
 ### 11.1 Bilerek denenen kırılmalar
-**Tablo 11.1** (kanıt: `kanit/kirilma-K*.log`, sayılar `olcumler.csv`)
+**Tablo 11.1 — Denenen kırılmalar** (kanıt: `kanit/kirilma-K*.log`, sayılar `olcumler.csv`)
 
 | # | Tetikleyen | Belirti — neye bakınca görülür | Ölçülen etki | Kök neden | Ne yaptık / üretimde |
 |---|---|---|---|---|---|
-| K1 | Kafka 60 s durur | Akış günlüğünde `KafkaAdminClient … No resolvable bootstrap urls`, sorgu "terminated"; üretici hiçbir hata göstermiyor | Üretici kaybı **0**; akış 65 s sonra öldü, **15.100 olay sayılmadı** | Spark Kafka kaynağı 3 denemeden sonra sorguyu kalıcı durdurur | `akis.py` düşen sorguyu 10 s arayla aynı checkpoint'ten başlatıyor. 2. tur (77 s kapalı): **0 eksik / 0 fazla**, birikenler 24 s'de bitti. Üretimde 3 aracı, `min.insync.replicas=2`, süreç gözetimi |
+| K1 | Kafka 60 s durur | Akış günlüğünde `KafkaAdminClient … No resolvable bootstrap urls`, sorgu "terminated"; üretici günlüğünde `Connection refused` / `Failed to resolve`, ama "gönderildi" sayacı ilerlemeye devam ediyor | Üretici kaybı **0**; akış 65 s sonra öldü, **15.100 olay sayılmadı** | Spark Kafka kaynağı 3 denemeden sonra sorguyu kalıcı durdurur | `akis.py` düşen sorguyu 10 s arayla aynı checkpoint'ten başlatıyor. 2. tur (77 s kapalı): **0 eksik / 0 fazla**, birikenler 24 s'de bitti. Üretimde 3 aracı, `min.insync.replicas=2`, süreç gözetimi |
 | K2 | S3 durur | Yazan işte `UnknownHostException: s3` | Delta yazması 137 s sonra düştü, tablo sürüm 1 / 4.990.083 satır **aynen**. Akış: 60 s S3'süz **0 / 0** | Delta commit'i yazmadan görünmez; akışın checkpoint'i yerelde | Checkpoint S3'te olsaydı akış da dururdu. Üretimde çok düğümlü nesne deposu; iş yeniden denenir |
 | K3 | Tepe yük | Yığın süresi, `tazelik` p99 | 100 → 6.849 haber/s: p99 2,6–3,0 s (kart tutuyor). ~35 bin/s'ye **ani** sıçramada ilk üç yığın 5,06–6,56 s → **5 s sınırı bozuldu**, sonra ~2 s'ye oturdu | Biriken ilk yığın büyük (213.601 mesaj tek yığında) | `maxOffsetsPerTrigger` ile yığını sınırlamak, önceden ısınmış iş; kartın 5.000/s tepesi bu makinede sığıyor |
 | K4 | Geç veri %5 → %30 | `numRowsDroppedByWatermark` | 30 dk watermark: **%0,000**; 2 dk olsaydı **%27,404** (14.825 olay sessizce atılırdı) | Geç kalan pencere kapanmış | 30 dk; gecikme 30 dk'yı aşarsa yine kaybolur → düşen satır sayacına alarm |
 | K5 | Akış işi `kill -9`, 60 s kapalı | Mongo toplamı durur, Kafka artar (9.600 ↔ 16.931) | Yeniden başlatınca **0 / 0** | — | Checkpoint + idempotent upsert |
-| K6 | Elasticsearch durur | Arama askıda | 25,3–34,7 s sonra hata; geri gelince 30 s'de ilk sonuç | İstemcinin varsayılan yeniden denemesi + ad çözümleme | Portalda kısa zaman aşımı, yeniden deneme yok, "arama şu an kapalı" iletisi; üretimde ≥ 3 düğüm + replika |
+| K6 | Elasticsearch durur | Arama askıda | 25,3–34,7 s sonra hata; geri gelince 30 s'de ilk sonuç | İstemcinin varsayılan yeniden denemesi + ad çözümleme | Portalda 2 s sınır: ES kapalıyken 2,22–2,24 s'de 503 + ileti, gündem paneli 0,21 s'de çalışıyor; üretimde ≥ 3 düğüm + replika |
 | K7 | Yazma `kill -9` | Parquet: `UNABLE_TO_INFER_SCHEMA` | Delta 4.990.083 satır **aynen**; çıplak Parquet'te **bütün veri gitti** | `overwrite` önce siler, sonra taşır (H4 §6.4) | Delta |
 
-**En kritik üçü.** *K1* en öğreticisiydi: sistemin "sağlam" görünen parçası (üretici) sessizdi, kırılan parça ise iki kapı ötedeydi; panoda sayıların
-durmasından başka belirti yoktu. Ders: tüketici gecikmesi izlenmeli. *K4* sessizdir: hata iletisi yoktur, yalnızca sayılar küçüktür; kitin varsayılanı olan
+**En kritik üçü.** *K1* en öğreticisiydi: üretici bağlantı hatalarını günlüğe yazıp kendiliğinden toparlandı ve sayacı hiç durmadı; kırılan parça ise
+iki kapı ötedeki akış sorgusuydu, servis deposunda belirti yalnızca sayıların durmasıydı. Ders: tüketici gecikmesi izlenmeli. *K4* sessizdir: hata iletisi yoktur, yalnızca sayılar küçüktür; kitin varsayılanı olan
 2 dakika kartın sınırını 46 kat aşıyordu (%4,661 ↔ %0,1). *K7* tek satırlık bir `overwrite`'ın 5 milyon satırı yok edebildiğini gösterdi.
 
 **Denenmeyen ama bilinen:** Mongo'nun durması (sorgu düşer, aynı yeniden başlatma yolu çalışmalı — denemedik); akışın yerel diskinin kaybı (§8.3 ödünü).
 
 ### 11.2 Dönem boyunca yaşanan kırılmalar
-**Tablo 11.2**
+**Tablo 11.2 — Yaşanan kırılmalar**
 
 | Kırılma | Tetikleyen | Belirti | Ne yaptık / ne yapılmalı |
 |---|---|---|---|
@@ -658,6 +645,7 @@ durmasından başka belirti yoktu. Ders: tüketici gecikmesi izlenmeli. *K4* ses
 | Araç | Nerede | Ne kadarı |
 |---|---|---|
 | Claude Code (Anthropic, VS Code) | Kit kurulumu ve Windows sorunlarının teşhisi; `is/`, `analiz/`, `araclar/a9_*`, `a12_*`, `akis_dogrula.py`, `patlama.py` betikleri; deneylerin çalıştırılması; rapor ve sunum metninin ilk hâli | Kodun ve ilk metnin büyük bölümü |
+| Claude Code | Portal (`portal/`): sıfırdan yazıldı; önceki "AI-Destekli-Haber-Portali" kodu kullanılmadı | Tamamı |
 | claude.ai sohbeti | Bitiriş planının çıkarılması (`docs/BITIRIS-PLANI.md`) | Planın tamamı |
 
 Sayılar yapay zekâ çıktısı değil, bu makinede çalıştırılan komutların çıktısıdır (`kanit/`). Soruların seçimi, kodek ve dizin düzeni (gzip, `tarih=`) grupça

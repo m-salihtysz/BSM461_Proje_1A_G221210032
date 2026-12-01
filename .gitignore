@@ -8,3 +8,6 @@ node_modules/
 docs/Proje-Odevi.pdf
 # hocanın ders notları — yalnızca yerel kopya
 docs/ders-notlari/
+
+# üretilen PDF (SABIS'e yüklenir; kapaktaki commit kimliği nedeniyle depoda durmaz)
+docs/*.pdf

@@ -185,3 +185,4 @@ tarih,adim,ne,kac_kez,sonuc,birim,veri_boyutu,nasil
 2026-12-01,A14,K3b · 4 üretici · yük başında tazelik (ilk 3 yığın) / oturduktan sonra,16,5.06–6.56 / 1.76–3.87,s,1.500.000 olay · Akış 2 girdi hızı 33–41 bin/s,tazelik koleksiyonu + akis-progress-k3b.jsonl · tek yığın en çok 213.601 mesaj
 2026-12-01,A14,K6 · ES kapalıyken aramanın hata vermesi,3,34.7 / 25.3 / 34.0,s,1 sorgu,kanit/kirilma-K6-es.log (Python açılışı dahil; ES açıkken 3.6 ve 2.0 s)
 2026-12-01,A14,K6 · ES yeniden başlatıldıktan sonra ilk başarılı arama,1,30,s,100.000 haber × 2 indeks,kanit/kirilma-K6-es.log
+2026-12-01,A14,K6 · ES kapalıyken portal araması (2 s sınır) · 3 istek,3,2.22 / 2.24 / 2.22,s,HTTP 503 + ileti,kanit/kirilma-K6-es.log · aynı anda /api/gundem 200 · 0.21 s

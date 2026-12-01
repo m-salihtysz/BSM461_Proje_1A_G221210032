@@ -87,10 +87,13 @@ for k in ("spark.sql.autoBroadcastJoinThreshold", "spark.sql.adaptive.autoBroadc
 
 
 # ── 4. Performans (c): bölüm budaması (Toplu 2, 14 gün ↔ 1 gün) + explain-2 ─
+GUN = sorted(r["tarih"] for r in tablo.select("tarih").distinct().collect())[6]      # 14 günün ortası
+
+
 def toplu2(gunluk):
     d = tablo.filter(F.col("konu").isNotNull())
     if gunluk:
-        d = d.filter(F.col("tarih") == F.lit("2026-11-15").cast("date"))
+        d = d.filter(F.col("tarih") == F.lit(GUN))
     return d.groupBy("tarih", "saat_tr", "konu").count().orderBy("tarih", "saat_tr", F.desc("count"))
 
 

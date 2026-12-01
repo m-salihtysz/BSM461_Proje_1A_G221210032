@@ -86,15 +86,15 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 - [x] A12 (2026-12-01: `araclar/a12_arama.py`, "ihracatımızdan" 10.340 ↔ 3.296; taslak §9.2) Elasticsearch: mapping, Türkçe ve standard analizör karşılaştırması (aynı sorgu, sonuç sayısı), arama + toplama sorgusu
 
 ### Aşama 4 — Portal ve kırılma (5–7 Ara)
-- [ ] P1 Portal backend'i ES/Mongo'ya bağla, CollectAPI'yi kaldır, Gemini isteğe bağlı
-- [ ] P2 Frontend: arama kutusu, gündem paneli; docker-compose `portal` profili
+- [x] P1 (2026-12-01: `portal/` sıfırdan FastAPI + tek HTML; eski proje kodu kullanılmadı) Portal backend'i ES/Mongo'ya bağla, CollectAPI'yi kaldır, Gemini isteğe bağlı
+- [x] P2 (2026-12-01: compose `portal` profili, 127.0.0.1:8000) Frontend: arama kutusu, gündem paneli; docker-compose `portal` profili
 - [x] A14 (2026-12-01: K1–K7, taslak §11) Z11: en az 3 kırılma noktası; deneyler (Kafka stop, S3 stop, tepe yük, geç veri, ES stop → portal) → `kanit/kirilma-deneyi.*`
 
 ### Aşama 5 — Bitiriş (8–11 Ara)
-- [ ] A13 Z10 toparlama · A15 Z0 son hâli (sürümler, tek makine sadeleştirmeleri)
-- [ ] A16 Rapor (≤25 sayfa, Bölüm 6 başlıkları), YZ beyanı, katkı beyanı
+- [x] A13 (2026-12-01) Z10 toparlama · A15 Z0 son hâli (sürümler, tek makine sadeleştirmeleri)
+- [ ] A16 (2026-12-01: 17 sayfa PDF üretiliyor, `docs/pdf_uret.sh`; EKSİK: üye adları, katkı beyanı, Spark UI görüntüsü, grup onayı, teslim commit'i) Rapor (≤25 sayfa, Bölüm 6 başlıkları), YZ beyanı, katkı beyanı
 - [ ] A17 Sıfırdan çalıştırma denemesi (kodu en az yazan üye yapar); `git tag teslim`; SABIS
-- [ ] A18 Sunum PDF'i (ilk slayt omurga şeması, 10 dk) + yedek ekran kaydı
+- [ ] A18 (2026-12-01: `docs/sunum.html` 8 slayt → PDF; EKSİK: üye adları, yedek ekran kaydı, prova) Sunum PDF'i (ilk slayt omurga şeması, 10 dk) + yedek ekran kaydı
 
 ## Kararlar günlüğü
 (Her önemli kararı tarih, karar, gerekçe ve ölçüm referansıyla buraya ekle.)

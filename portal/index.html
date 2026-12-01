@@ -1,0 +1,17 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haber Portalı</title>
+<style>body{font:16px/1.45 system-ui;margin:0 auto;max-width:1050px;padding:16px;color:#16202c;background:#fafafa}h2{font-size:1.1rem;margin:.6em 0}
+main{display:grid;grid-template-columns:1fr 320px;gap:24px}@media(max-width:760px){main{grid-template-columns:1fr}}input{font:inherit;padding:8px;width:65%}button{font:inherit;padding:8px 14px}
+article{border-bottom:1px solid #ddd;padding:8px 0}small{color:#5a6673}.bar{background:#2a6fdb;height:8px;border-radius:4px}.hata{color:#b00020}</style>
+<h1>Haber Portalı</h1><main><section><form id="f"><label>Ara: <input id="q" value="ihracatımızdan"></label> <button>Ara</button></form><p id="ozet" role="status"></p><div id="sonuc"></div></section>
+<aside><h2>Gündem — son 1 saat</h2><div id="gundem"></div><h2>Uyarılar</h2><div id="uyari"></div></aside></main>
+<script>
+const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x??'';if(c)e.className=c;return e};
+async function al(u){const r=await fetch(u),j=await r.json();if(!r.ok)throw Error(j.detail);return j}
+async function goster(id,u,f){try{const j=await al(u);$(id).replaceChildren(...f(j))}catch(e){$(id).replaceChildren(el('p',e.message,'hata'))}}
+$('f').onsubmit=e=>{e.preventDefault();$('ozet').textContent='Aranıyor…';goster('sonuc','/api/news?q='+encodeURIComponent($('q').value),j=>{
+ $('ozet').textContent=`${j.toplam.toLocaleString('tr')} sonuç · ${j.sure_ms} ms`;
+ return j.haberler.map(h=>{const a=el('article');a.append(el('strong',h.baslik),el('div',h.metin),el('small',`${h.kaynak??'?'} · ${h.kategori??'?'} · ${h.olay_zamani}`));return a})}).then(()=>{if($('ozet').textContent=='Aranıyor…')$('ozet').textContent=''})};
+function yenile(){goster('gundem','/api/gundem',j=>j.konular.length?j.konular.map(k=>{const d=el('div',`${k.konu} — ${k.sayi.toLocaleString('tr')}`),b=el('div','','bar');b.style.width=100*k.sayi/j.konular[0].sayi+'%';d.append(b);return d}):[el('p','Veri yok')]);
+ goster('uyari','/api/uyarilar',j=>j.length?j.map(u=>el('p',`${u.kategori} ×${u.oran} (${new Date(u.tespit).toLocaleTimeString('tr')})`)):[el('p','Uyarı yok')])}
+yenile();setInterval(yenile,5000);
+</script></html>

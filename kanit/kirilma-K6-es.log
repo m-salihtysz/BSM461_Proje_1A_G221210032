@@ -17,3 +17,8 @@ elastic_transport.ConnectionError: Connection error caused by: ConnectionError(C
 haberler 10340 sonuç ['İhracat açıklandı', 'İhracat ertelendi', 'İhracat açıklandı']
 haberler_std 3296 sonuç ['Maç açıklandı', 'Maçtaki gelişmeler düştü', 'Sınavdaki gelişmeler artıyor']
   süre 2.0 s (Python açılışı dahil)
+## Düzeltme sonrası — portal (2 s sınır)
+ES kapal�: 503 2.219257s
+ES kapal�: 503 2.235491s
+ES kapal�: 503 2.216827s
+g�ndem ES kapal�yken: 200 0.213768s

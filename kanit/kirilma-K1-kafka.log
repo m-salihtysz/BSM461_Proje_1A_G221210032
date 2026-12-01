@@ -52,3 +52,11 @@ AKIŞ BAŞLADI
 AKIŞ BİTTİ
 ✓ toplam 20.000 olay
 ['2026-12-01', 'A11', 'Kafka ↔ Mongo sayım farkı · K1 · 2. tur (kendini yeniden başlatır) · eksik / fazla', 1, '0 / 0', 'olay', '20037 mesaj · 20000 benzersiz', 'araclar/akis_dogrula.py · Mongo toplamı 20000 · 255 pencere×kategori · tekrar 37']
+--- üretici günlüğü, 2. tur (bağlantı iletileri)
+%6|1796132158.234|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 79666ms in state UP)
+%3|1796132158.581|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 0ms in state CO
+%3|1796132159.063|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 0ms in state CO
+%3|1796132168.111|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8005m
+%3|1796132195.147|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8027m
+%3|1796132233.136|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8006m
+%3|1796132239.131|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 4001ms in state
