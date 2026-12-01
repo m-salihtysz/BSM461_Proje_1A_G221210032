@@ -86,7 +86,7 @@ yazılıyor. Yani ⑤'e giden ok bizde ②'den değil, ①'den çıkıyor.
 | ④ → ⑦ Spark → MongoDB | 1 → 3 (replica set) | Yok | **?** (A9: yazma onayı `majority` mi?) | **?** (A11: upsert ile idempotent mi?) |
 | ① → ⑤ üretici → S3 ham | 1 → sağlayıcı/çoğaltma | Yok (günlük dosyalar) | **?** (A14 `docker compose stop s3` deneyi) | — |
 | ⑤ → ⑥ S3 → Spark toplu | — | Gerekmez (toplu) | İş başarısız olur, baştan çalıştırılır (ham veri duruyor, H1 §12) | Yeniden çalıştırılabilir; dönüşümler belirlenimci olmalı (H5 §11) |
-| ⑥ → Delta tablosu | 1 → 3 | — | Delta commit atomik: ya yeni sürüm ya eski sürüm (**?** A10 Ctrl+C deneyi) | Atomik teslim (Delta günlüğü) |
+| ⑥ → Delta tablosu | 1 → 3 | — | Delta commit atomik: `kill -9` sonrası eski sürüm aynen okundu (4.990.083 satır, §5.3) | Atomik teslim (Delta günlüğü) |
 | ⑥ → Elasticsearch | 1 düğüm, replika 0 → 3 düğüm, replika 1 | — | **?** (A12/A14: ES durunca portal ne gösteriyor?) | **?** (`haber_id` belge kimliği olursa tekrar = üzerine yazma) |
 | ⑦ → ⑧ servis → portal | — | — | **?** (A14: ES / Mongo kapalıyken portal) | — |
 
@@ -224,7 +224,29 @@ yeniden adlandırılarak teslim edilir; S3'te bu kopyala + sil'dir, atomik deği
 bir klasör bırakır ve okuyan iş hata vermeden eksik veri görür → Z7'de Delta ile karşılaştırılacak (A10).
 
 ### 5.3 Tablo biçimi (Z7)
-*(A10)*
+Ölçüm: `is/a10_delta.py`. Temiz toplu çıktı Delta tablosudur (`s3a://tablolar/haber`, 4.990.083 satır, `tarih` bölümlü, gzip).
+
+| Sürüm | İşlem | Satır | Kategorisi boş | "bilinmiyor" |
+|---|---|---|---|---|
+| 0 | WRITE (A8) | 4.990.083 | 1.978 | 0 |
+| 1 | UPDATE: boş kategori → "bilinmiyor" (34,3 s) | 4.990.083 | 0 | 1.978 |
+
+`kanit/delta-history.txt` = `DESCRIBE HISTORY`; sayılar `versionAsOf=0` ve `=1` ile okundu (zaman yolculuğu). `kusur`
+işareti durduğu için düzeltme geri izlenebilir. **Bedel (copy-on-write):** 1.978 satır için 112 dosyanın tamamı yeniden
+yazıldı, 4.988.105 satır kopyalandı. Sık küçük güncelleme bu tabloya uygun değil; biz toplu düzeltme yapıyoruz.
+
+**Yarıda kesme deneyi** (`kill -9`, ayrı kopyalarda; `kanit/kirilma-K7-delta-ctrlc.log`):
+
+| Kesme anı | Delta | Çıplak Parquet |
+|---|---|---|
+| Önce | 4.990.083 satır, sürüm 0 | 4.990.083 satır, 12 dosya |
+| Yazma + 8 s | **4.990.083 satır, sürüm 0** — bozulmadı | **Okunamadı:** `UNABLE_TO_INFER_SCHEMA` — `overwrite` eski dosyaları silmişti, yenileri teslim edilmemişti: **bütün veri gitti** |
+| Yazma + 18 s | **4.990.083 satır, sürüm 1**; klasörde 35 dosya (2 × 12 geçerli + 11 yetim) | Yazma kesilmeden bitti (12 dosya, `_SUCCESS` var); bu tur karşılaştırma vermedi |
+
+Neden: Delta yeni dosyaları eskilerin **yanına** yazar, tek bir `_delta_log` girdisiyle görünür kılar; girdi yoksa dosya
+yoktur (yetim 11 dosyayı `VACUUM` temizler). Parquet `overwrite` önce siler, sonra taşır (H4 §6.4). **Tablo biçimi olmasaydı**
+yaşayacağımız hata: yarıda kesilen gece işi sonrası 5 milyon satırlık tablonun boş klasöre dönmesi. Plansız bir kanıt da
+oldu: ilk UPDATE denemesi yazarken çöktü, tablo sürüm 0'da kaldı (`kanit/kirilma-a10-update-bellek.md`).
 
 ## 6. Bölümleme, çoğaltma, tutarlılık — Z3
 
@@ -243,10 +265,10 @@ Sıcak nokta ölçütü H3 §11: en dolu bölüm ÷ ortalama > 1,5.
 | kaynak + tarih | 98 | %3,6 | 1,77 | 0 / 8 | sıcak nokta (sınırda) |
 | kaynak # tuz (0–7) | 56 | — | 1,53 | 0 / 8 | sınırda |
 
-Notlar: kategori de çarpık (en büyük %22,0, eşit dağılımda %12,5 olurdu). Muhtemel neden: üretici grup koduna
-göre seçtiği 3 kaynağa birer tercihli kategori verir ve o kaynakların haberlerinin %60'ını oradan seçer
-(`uretici.py`); büyük bir kaynak bunlardan biriyse ağırlığı kategoriye taşınır — kaynak × kategori dağılımı
-A8'deki Toplu 1 sorgusunda ölçülecek. tarih'te günler eşit (357.142), ama bir kovaya 5
+Notlar: kategori de çarpık (en büyük %22,0, eşit dağılımda %12,5 olurdu). Nedeni A8'de ölçüldü (Şekil 10.2):
+üç kaynağın tercihli kategorisi var — ajans-guney → gündem, portal-hizli → spor, ekonomi-gunluk → ekonomi; bu
+kaynaklarda tercihli kategorinin payı %65. En büyük kategori gündem, çünkü tercihli kaynaklar içinde en büyüğü
+ajans-guney (%19,8). En büyük kaynak ajans-kuzey ise 8 kategoriye eşit (~%12,5) dağılıyor. tarih'te günler eşit (357.142), ama bir kovaya 5
 gün düştü (5 ÷ 14 × 8 = 2,86). haber_id dengeli, ama sorgularımız haber_id ile gruplamaz. Tuz haber_id'den
 türetildi (rastgele değil, belirlenimci — H5 §11).
 
@@ -299,7 +321,91 @@ en dolu bölüm ÷ ortalama = **1,64** (1.502 mesaj). H3 §11'in ölçütüne g�
 bu ölçümle tartışılacak.
 
 ## 7. Toplu hat — Z5
-*(A8)*
+
+**İş:** `is/toplu_is.py` (kitin iskeletinden uyarlandı). Ham JSON (S3) → şemayla okuma → tekrar ayıklama →
+kusur işaretleme + konu çıkarma/düzeltme → Delta (`s3a://tablolar/haber`, `tarih` bölümlü, gzip) →
+`kaynaklar.csv` ile join → iki toplu soru. Ayrıca kusurlu satırlar `s3a://tablolar/haber_karantina`'ya kopyalanır.
+
+| Adım | Sonuç (5.000.000 ham satır) |
+|---|---|
+| Tekrar ayıklama (birebir satır) | 4.990.083 satır kaldı (9.917 atıldı) |
+| Kusurlu satır (işaretlendi, atılmadı) | 9.925 — ham veride 9.951'di; 26'sı birbirinin kopyası olduğu için tekrar ayıklamada gitti |
+| Konu başlık yerine metinden çıkarıldı (düzeltme) | 2.034 |
+| Konusu hiç çıkarılamayan | 0 |
+| Delta yazma | 54,5 s (tek ölçüm) |
+
+**Konu çıkarma:** başlık kalıbı `<Konu> <fiil>` ya da `<Konu>daki gelişmeler <fiil>` (A3'te verideki 8 fiil ve
+Türkçe bulunma eki -daki/-deki/-taki/-teki). Başlık yoksa metnin ilk cümlesi aynı kalıpla okunur. Türkçe küçük harf
+için `İ→i`, `I→ı` önce çevrilir; Spark'ın `lower()`'ı "İ"yi i + birleşik nokta yapar (A3'teki Python sorununun aynısı).
+
+**Map / shuffle / reduce yapısı ve explain() yorumu** (`kanit/explain-1.txt`, Toplu 1, varsayılan ayarlar). Plan
+aşağıdan yukarı okunur; H6 §5.5'in beş sorusu:
+
+| # | Soru | Bizim planda |
+|---|---|---|
+| ① | Kaç shuffle? | **2 Exchange → 3 aşama.** (6) BroadcastExchange shuffle değildir: 6 satırlık tablo her göreve kopyalanır |
+| ② | Neden orada? | (10) `hashpartitioning(tur, kaynak, kategori, 8)` ← `groupBy`: aynı grubun satırları tek görevde buluşmalı · (12) `rangepartitioning(…, 8)` ← `orderBy`: sonuç aralıklara bölünüp sıralanır |
+| ③ | Ön toplama? | **Var:** (9) `partial_count` — her görev kendi payını sayar, ağdan yalnızca ara sayımlar geçer (combiner, H5 §4) |
+| ④ | Filtre okuyucuya indi mi? | **Evet:** `PushedFilters: [IsNotNull(kaynak), IsNotNull(kategori)]` (`kaynak`ınkini inner join yüzünden Catalyst de eklerdi). Boş satır çok az olduğu için blok atlatmaz; asıl kazanç sütun budaması |
+| ⑤ | Gereksiz sütun? | **Hayır:** Delta tablosunun 11 sütunundan `ReadSchema: struct<kaynak, kategori>` yalnızca 2'si okunur (sütun budama, Z2). CSV tarafında da Catalyst kullanılmayan `sehir`, `kurulus_yili` sütunlarını budadı |
+
+**Join stratejisi:** `BroadcastHashJoin Inner BuildRight` — küçük taraf 10 MB eşiğinin
+(`spark.sql.autoBroadcastJoinThreshold`) çok altında; 4,99 milyon satırlık büyük taraf yerinden kıpırdamaz (H5 §5.2).
+Filtreler `isnotnull` olduğu için Delta'nın `tarih` bölümleri bu sorguda budanmaz (tüm günler okunur) — tarih
+filtreli sorgularda (Toplu 2'nin gün aralığı) bölüm budaması devreye girer.
+
+**Tablo 7.1 — Performans kararı: join stratejisi (aynı sorgu, 3 tur, 4.990.083 satır)**
+
+| Çalıştırma | Broadcast (BroadcastHashJoin) | Kapalı (SortMergeJoin) | Oran |
+|---|---|---|---|
+| 23 Kas, 1. | **2,211 s** (2,55 / 1,87 / 2,21) | 5,605 s (7,20 / 4,77 / 4,84) | 2,5× |
+| 23 Kas, 2. | 1,670 s (1,90 / 1,57 / 1,53) | 5,183 s (6,45 / 4,71 / 4,39) | 3,1× |
+| 1 Ara | 2,597 s (3,65 / 2,05 / 2,09) | 5,971 s (7,37 / 5,34 / 5,20) | 2,3× |
+| Shuffle'a yazılan (Spark UI REST) | **0,028 MB** | 27,147 MB | ~970× |
+
+Üç ayrı çalıştırmada broadcast **2,3–3,1 kat hızlı**; nedeni shuffle: sort-merge büyük tarafı da ağa çıkarır.
+Sonuç birebir aynı (betik her turda karşılaştırır). Sort-merge'ü zorlamak için iki eşik
+kapatıldı: `spark.sql.autoBroadcastJoinThreshold` ve `spark.sql.adaptive.autoBroadcastJoinThreshold` — ikincisi
+kapatılmazsa AQE çalışma anında küçük tarafı görüp broadcast'e geri döner ve ölçüm yanıltır. **Karar:** varsayılan
+broadcast korunur; kaynaklar tablosu büyürse (H5 §5.3: broadcast'in bedeli tablo × makine) eşik yeniden ölçülür.
+
+**Tablo 7.2 — Diğer iki performans ölçümü (3 tur, `is/a8_olcum.py`)**
+
+| Karar | Önce | Sonra | Kazanç | Okunan bayt |
+|---|---|---|---|---|
+| JSON şeması: çıkarım → elle | 12,771 s (19,76 / 10,16 / 8,39) | **3,774 s** (3,91 / 3,75 / 3,67) | 3,4× | 3.271 → 1.635 MB: çıkarım veriyi **bir kez fazladan** okur (H2) |
+| Toplu 2: 14 gün → 1 gün (`tarih` filtresi) | 1,416 s | **0,525 s** | 2,7× | 3,96 → 0,32 MB (12×): bölüm budaması |
+
+`kanit/explain-2.txt` (Toplu 2): filtresiz planda `PartitionFilters` yok; tek günlük planda
+`PartitionFilters: [tarih = 2026-11-15]` → yalnızca o günün klasörü okunur. A6'daki `tarih=` düzeninin karşılığı budur.
+
+**Inner join'in sessizce düşürdükleri:** kaynağı boş 1.984 + kategorisi boş 1.978 = 3.962 satır (%0,079 < kart %0,1);
+kaynağı dolu olup `kaynaklar.csv`'de bulunmayan **0**. Düşen satırlar karantina tablosunda duruyor.
+
+**Spark UI:** *(ekran görüntüsü alınacak — `spark-submit is/toplu_is.py --sablon haber --atla-yazma --bekle 600`,
+`http://localhost:4040` → Jobs, Stages, görev süresi dağılımı → `kanit/spark-ui-*.png`)*
+
+**Kirli veri kararı (Z10):** satırlar atılmaz, `kusur` sütunuyla işaretlenir; her soru yalnızca kendi ihtiyaç
+duyduğu alanı süzer (Toplu 1: kaynak + kategori; Toplu 2: konu). Gerekçe: kusurlu satırların hepsini atmak verinin
+%0,199'unu kaybettirir — kartın %0,1 payının iki katı — oysa metni boş bir haber kaynak sayımında geçerlidir.
+Düzeltilebilen düzeltilir (başlıksız 2.034 satırın konusu metinden). Kusurlu satırlar denetim için karantina
+tablosunda da durur.
+
+**Akış 2'nin eşiği X (ölçülerek seçildi).** Mutlak "dakikada 66 haber" eşiği işe yaramaz: hız saate göre değişiyor ve
+toplu veri ≈ 4,1 haber/s iken akış başka hızda. Bu yüzden oran ölçüldü: *gözlenen ÷ (kategorinin payı × o dakikanın
+toplamı)*; gece/gündüz farkı ve `--hiz` sadeleşir. 160.929 kategori-dakikada oran p50 0,99 · p99 1,76 · p99,9 2,31 · en çok 3,75
+(`kanit/olcumler.csv`). En büyükler gece az haberli dakikalardan geliyor (sayım gürültüsü), o yüzden bir de taban var:
+
+| Taban (beklenen haber) | X = 1,5 | X = 1,75 | X = 2,0 | X = 2,5 |
+|---|---|---|---|---|
+| yok | 4.699 | 1.679 | 585 | 60 |
+| ≥ 10 | 628 | 60 | 6 | 0 |
+| **≥ 20** | 151 | 4 | **0** | 0 |
+| ≥ 30 | 78 | 0 | 0 | 0 |
+
+(14 günlük normal veride verilecek yanlış uyarı sayısı.) **Karar: X = 2, taban ≥ 20** — yanlış uyarı vermeyen en düşük
+taban/en düşük X ikilisi. Paylar `s3a://islenmis/haber_esik/`: gündem %22,0 · spor %14,7 · ekonomi %12,8 · diğer beşi ~%10,1.
+Sınır: bütün kategoriler birlikte artarsa (kartın ×2 tepesi) pay değişmez, uyarı çıkmaz — bilerek: soru "kategori" patlaması.
 
 ## 8. Akış hattı — Z8
 *(A11)*
@@ -366,7 +472,21 @@ ham satırlar metin olarak tarandı.
 Önce boş kimlikli kayıtlar ayrılmalı, sonra tekrar ayıklanmalı.
 
 ### 10.3 Grafikler
-*(A8)*
+`analiz/grafikler.py` (girdi: `is/toplu_is.py`'nin yazdığı küçük sonuç tabloları, `analiz/cikti/`). Renkler renk
+körlüğü denetiminden geçti (`validate_palette.js`, ilk 3 kategorik yuva, bütün ikili çiftler).
+
+![Şekil 10.1](../analiz/grafikler/grafik1_kaynak_hacim.png)
+**Şekil 10.1 · Toplu 1.** *Bulgu:* tek bir kaynak (ajans-kuzey) haberlerin yarısını üretiyor (%50,9); iki ajans
+birlikte %70,7 — kaynak türüne göre hacim ajans > gazete (%21,6) > portal (%7,7).
+
+![Şekil 10.2](../analiz/grafikler/grafik2_kaynak_kategori.png)
+**Şekil 10.2 · Toplu 1.** *Bulgu:* üç kaynak tek kategoriye yoğunlaşıyor (ajans-guney gündem, portal-hizli spor,
+ekonomi-gunluk ekonomi — her biri %65); diğer üçü 8 kategoriye eşit dağılıyor (~%12,5).
+
+![Şekil 10.3](../analiz/grafikler/grafik3_konu_seyri.png)
+**Şekil 10.3 · Toplu 2.** *Bulgu:* gündem **3 saatlik bloklar** hâlinde değişiyor (110 bloğun 108'i tam 3 saat,
+hep TR 00, 03, …, 21'de başlıyor); her saatte 1–2 konu öne çıkıyor ve o saatin haberlerinin ortalama %23,4'ünü
+alıyor (diğer konular %3,9).
 
 ## 11. Bu sistem nerede kırılır? — Z11
 
@@ -410,4 +530,5 @@ Kaynak: Kafka `haberler` konusu, `uretici.py --grup G231210017 --sablon haber`. 
 Olay başına JSON boyutu: ortalama 327 bayt (en az 166, en çok 367).
 
 **Boyut tablosu** `s3://ham/boyut/haber/kaynaklar.csv` (6 satır, join anahtarı `kaynak`): `tur`, `sehir`,
-`kurulus_yili` — içeriği toplu üretimde (A6) incelenecek.
+`kurulus_yili` — ajans: ajans-kuzey (İstanbul 1952), ajans-guney (Adana 1987) · gazete: gazete-merkez (Ankara 1964),
+yerel-haber (Sakarya 1998), ekonomi-gunluk (İstanbul 1979) · portal: portal-hizli (İstanbul 2011).

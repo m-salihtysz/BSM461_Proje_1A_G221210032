@@ -55,3 +55,58 @@ tarih,adim,ne,kac_kez,sonuc,birim,veri_boyutu,nasil
 2026-11-23,A7,bileşik anahtarın bedeli: kaybolan gün-aşırı aralık,1,91,aralık,5.000.000 satır (Parquet gzip · temizlenmemiş),is/a7_bolum.py · kaynak bölümünde aralık sayısı − kaynak+tarih bölümünde
 2026-11-23,A7,tekrar · toplam satır ham / tekilleştirilmiş,1,5000000 / 4990083,satır,5.000.000 satır (Parquet gzip · temizlenmemiş),is/a7_bolum.py · dropDuplicates() birebir satıra göre
 2026-11-23,A7,tekrar · kategori sayımında en büyük fazla sayma,1,%0.207 (teknoloji: +1048),oran,5.000.000 satır (Parquet gzip · temizlenmemiş),"is/a7_bolum.py · ham − tekil, kategori başına"
+2026-11-23,A8,ham satır,1,5000000,satır,5.000.000 ham satır,is/toplu_is.py · okuma 13.6 s
+2026-11-23,A8,temiz tablo satır (tekrarlar atıldıktan sonra),1,4990083,satır,5.000.000 ham satır,is/toplu_is.py · atılan tekrar 9917
+2026-11-23,A8,"kusurlu satır (işaretlendi, karantinaya kopyalandı)",1,9925,satır,5.000.000 ham satır,is/toplu_is.py · size(kusur) > 0
+2026-11-23,A8,konu metinden düzeltilen satır (başlık eksik/boş),1,2034,satır,5.000.000 ham satır,is/toplu_is.py · konu_kaynagi = metin
+2026-11-23,A8,konusu çıkarılamayan satır (başlık ve metin eksik/boş),1,0,satır,5.000.000 ham satır,is/toplu_is.py · konu IS NULL
+2026-11-23,A8,Toplu 1 süresi · broadcast açık (varsayılan) (planda: BroadcastHashJoin),3,2.211,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 2.55 / 1.87 / 2.21
+2026-11-23,A8,Toplu 1 süresi · broadcast kapalı (sort-merge) (planda: SortMergeJoin),3,5.605,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 7.20 / 4.77 / 4.84
+2026-11-23,A8,Delta yazma süresi (temiz tablo · tarih bölümlü · gzip),1,54.5,s,4.990.083 satır,is/toplu_is.py ilk çalıştırma çıktısından (ikinci çalıştırma --atla-yazma)
+2026-11-23,A8,Toplu 2 · gündem bloğu uzunluğu (öne çıkan konu kümesi sabit kalan süre),1,3 saat (110 bloğun 108'i),saat,4.990.083 satır · 336 saat,analiz/cikti/toplu2_konu_tarih_saat.csv · öne çıkan = o saatteki payı > %15 · bloklar TR 00/03/…/21'de başlar
+2026-11-23,A8,Toplu 2 · öne çıkan konunun saatlik payı / diğerleri,1,23.4 / 3.9,%,336 saat,aynı dosya · 300 saatte 2 konu · 36 saatte 1 konu (payı ort %28.6)
+2026-11-23,A8,Toplu 1 · tercihli kategorinin payı (ajans-guney gündem · portal-hizli spor · ekonomi-gunluk ekonomi),1,65.1 / 65.1 / 65.0,%,4.990.083 satır,analiz/cikti/toplu1_kaynak_kategori.csv · diğer 3 kaynak 8 kategoriye ~%12.5
+2026-11-23,A8,ham satır,1,5000000,satır,5.000.000 ham satır,is/toplu_is.py · okuma 15.4 s
+2026-11-23,A8,temiz tablo satır (tekrarlar atıldıktan sonra),1,4990083,satır,5.000.000 ham satır,is/toplu_is.py · atılan tekrar 9917
+2026-11-23,A8,"kusurlu satır (işaretlendi, karantinaya kopyalandı)",1,9925,satır,5.000.000 ham satır,is/toplu_is.py · size(kusur) > 0
+2026-11-23,A8,konu metinden düzeltilen satır (başlık eksik/boş),1,2034,satır,5.000.000 ham satır,is/toplu_is.py · konu_kaynagi = metin
+2026-11-23,A8,konusu çıkarılamayan satır (başlık ve metin eksik/boş),1,0,satır,5.000.000 ham satır,is/toplu_is.py · konu IS NULL
+2026-11-23,A8,Toplu 1 süresi · broadcast açık (varsayılan) (planda: BroadcastHashJoin),3,1.670,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 1.90 / 1.57 / 1.53
+2026-11-23,A8,Toplu 1 süresi · broadcast kapalı (sort-merge) (planda: SortMergeJoin),3,5.183,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 6.45 / 4.71 / 4.39
+2026-12-01,A8,ham satır,1,5000000,satır,5.000.000 ham satır,is/toplu_is.py · okuma 14.0 s
+2026-12-01,A8,temiz tablo satır (tekrarlar atıldıktan sonra),1,4990083,satır,5.000.000 ham satır,is/toplu_is.py · atılan tekrar 9917
+2026-12-01,A8,"kusurlu satır (işaretlendi, karantinaya kopyalandı)",1,9925,satır,5.000.000 ham satır,is/toplu_is.py · size(kusur) > 0
+2026-12-01,A8,konu metinden düzeltilen satır (başlık eksik/boş),1,2034,satır,5.000.000 ham satır,is/toplu_is.py · konu_kaynagi = metin
+2026-12-01,A8,konusu çıkarılamayan satır (başlık ve metin eksik/boş),1,0,satır,5.000.000 ham satır,is/toplu_is.py · konu IS NULL
+2026-12-01,A8,Toplu 1 süresi · broadcast açık (varsayılan) (planda: BroadcastHashJoin),3,2.597,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 3.65 / 2.05 / 2.09
+2026-12-01,A8,Toplu 1 süresi · broadcast kapalı (sort-merge) (planda: SortMergeJoin),3,5.971,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 7.37 / 5.34 / 5.20
+2026-12-01,A8,kusur nedeni · metin eksik/boş,1,2044,satır,4.990.083 satır (Delta),is/a8_olcum.py · explode(kusur) · tekrarlar ayıklandıktan sonra
+2026-12-01,A8,kusur nedeni · baslik eksik/boş,1,2034,satır,4.990.083 satır (Delta),is/a8_olcum.py · explode(kusur) · tekrarlar ayıklandıktan sonra
+2026-12-01,A8,kusur nedeni · kaynak eksik/boş,1,1984,satır,4.990.083 satır (Delta),is/a8_olcum.py · explode(kusur) · tekrarlar ayıklandıktan sonra
+2026-12-01,A8,kusur nedeni · kategori eksik/boş,1,1978,satır,4.990.083 satır (Delta),is/a8_olcum.py · explode(kusur) · tekrarlar ayıklandıktan sonra
+2026-12-01,A8,kusur nedeni · haber_id eksik/boş,1,1885,satır,4.990.083 satır (Delta),is/a8_olcum.py · explode(kusur) · tekrarlar ayıklandıktan sonra
+2026-12-01,A8,Toplu 1'den düşen: kaynak boş (inner join sessizce düşürür),1,1984,satır,4.990.083 satır (Delta),is/a8_olcum.py · kaynak IS NULL
+2026-12-01,A8,"Toplu 1'den düşen: kaynak dolu, kategori boş",1,1978,satır,4.990.083 satır (Delta),is/a8_olcum.py · filtre
+2026-12-01,A8,Toplu 1'den düşen: kaynak kaynaklar.csv'de yok,1,0,satır,4.990.083 satır (Delta),is/a8_olcum.py · left_anti join
+2026-12-01,A8,JSON okuma + groupBy süresi · şema çıkarımı,3,12.771,s,5.000.000 satır (ham JSON),is/a8_olcum.py · turlar: 19.76 / 10.16 / 8.39 · okunan 3271 MB
+2026-12-01,A8,JSON okuma + groupBy süresi · elle şema,3,3.774,s,5.000.000 satır (ham JSON),is/a8_olcum.py · turlar: 3.91 / 3.75 / 3.67 · okunan 1635 MB
+2026-12-01,A8,Toplu 1 shuffle yazılan · broadcast,3,0.028,MB,4.990.083 satır (Delta),is/a8_olcum.py · Spark UI REST · turlar: 1.96 / 2.41 / 1.71 · ort 2.027 s
+2026-12-01,A8,Toplu 1 shuffle yazılan · sort-merge,3,27.147,MB,4.990.083 satır (Delta),is/a8_olcum.py · Spark UI REST · turlar: 6.19 / 5.59 / 5.36 · ort 5.714 s
+2026-12-01,A8,Toplu 2 süresi · 14 gün (filtresiz),3,1.416,s,4.990.083 satır (Delta),is/a8_olcum.py · turlar: 1.80 / 1.25 / 1.20 · okunan 3.96 MB
+2026-12-01,A8,Toplu 2 süresi · 1 gün (tarih filtresi),3,0.525,s,4.990.083 satır (Delta),is/a8_olcum.py · turlar: 0.61 / 0.47 / 0.49 · okunan 0.32 MB
+2026-12-01,A8,oran = gözlenen ÷ (pay × toplam) · p50/p95/p99/p99.9/en çok,1,0.99 / 1.39 / 1.76 / 2.31 / 3.75,oran,4.990.083 satır (Delta),is/a8_olcum.py · 160929 kategori-dakika
+2026-12-01,A8,"14 günde yanlış uyarı · taban beklenen ≥ 0 · X=1,5/1,75/2,0/2,5",1,4699 / 1679 / 585 / 60,kategori-dakika,4.990.083 satır (Delta),is/a8_olcum.py · 160929 aday · en çok oran 3.75
+2026-12-01,A8,"14 günde yanlış uyarı · taban beklenen ≥ 10 · X=1,5/1,75/2,0/2,5",1,628 / 60 / 6 / 0,kategori-dakika,4.990.083 satır (Delta),is/a8_olcum.py · 125694 aday · en çok oran 2.24
+2026-12-01,A8,"14 günde yanlış uyarı · taban beklenen ≥ 20 · X=1,5/1,75/2,0/2,5",1,151 / 4 / 0 / 0,kategori-dakika,4.990.083 satır (Delta),is/a8_olcum.py · 108594 aday · en çok oran 1.87
+2026-12-01,A8,"14 günde yanlış uyarı · taban beklenen ≥ 30 · X=1,5/1,75/2,0/2,5",1,78 / 0 / 0 / 0,kategori-dakika,4.990.083 satır (Delta),is/a8_olcum.py · 93618 aday · en çok oran 1.69
+2026-12-01,A8,kategori payı satırı (s3a://islenmis/haber_esik/),1,8,satır,4.990.083 satır (Delta),is/a8_olcum.py · Akış 2 okur
+2026-12-01,A10,Delta ikinci yazma (UPDATE kategori boş → bilinmiyor) süresi,1,34.3,s,4.990.083 satır,is/a10_delta.py · tek ölçüm
+2026-12-01,A10,versionAsOf=0 · satır / kategori boş / bilinmiyor,1,4990083 / 1978 / 0,satır,4.990.083 satır,is/a10_delta.py · zaman yolculuğu
+2026-12-01,A10,versionAsOf=1 · satır / kategori boş / bilinmiyor,1,4990083 / 0 / 1978,satır,4.990.083 satır,is/a10_delta.py · zaman yolculuğu
+2026-12-01,A10,UPDATE'in yeniden yazdığı dosya / kopyalanan satır / değişen satır,1,112 / 4988105 / 1978,adet,4.990.083 satır,is/a10_delta.py · operationMetrics (copy-on-write)
+2026-12-01,A10,yarıda kesme · delta · önce · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 12 · _temporary 0 · _SUCCESS yok · son sürüm 0
+2026-12-01,A10,yarıda kesme · parquet · önce · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 12 · _temporary 0 · _SUCCESS var
+2026-12-01,A10,yarıda kesme · delta · yazma başladıktan 8 s sonra kill -9 · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 12 · _temporary 0 · _SUCCESS yok · son sürüm 0
+2026-12-01,A10,yarıda kesme · parquet · yazma başladıktan 8 s sonra kill -9 · okunan satır,1,OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 0 · _temporary 1 · _SUCCESS yok
+2026-12-01,A10,yarıda kesme · delta · yazma başladıktan 18 s sonra kill -9 · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 35 · _temporary 0 · _SUCCESS yok · son sürüm 1
+2026-12-01,A10,yarıda kesme · parquet · yazma başladıktan 18 s sonra kill -9 · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 12 · _temporary 0 · _SUCCESS var

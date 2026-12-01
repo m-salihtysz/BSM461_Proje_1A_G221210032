@@ -1,0 +1,91 @@
+# Toplu 1 — kaynak türüne göre hacim ve kategori dağılımı (is/toplu_is.py)
+# Varsayılan ayarlar: spark.sql.autoBroadcastJoinThreshold = 10 MB, AQE açık
+
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Sort (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Exchange (10)
+            +- HashAggregate (9)
+               +- Project (8)
+                  +- BroadcastHashJoin Inner BuildRight (7)
+                     :- Project (3)
+                     :  +- Filter (2)
+                     :     +- Scan parquet  (1)
+                     +- BroadcastExchange (6)
+                        +- Filter (5)
+                           +- Scan csv  (4)
+
+
+(1) Scan parquet 
+Output [3]: [kaynak#137, kategori#138, tarih#141]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/haber]
+PushedFilters: [IsNotNull(kaynak), IsNotNull(kategori)]
+ReadSchema: struct<kaynak:string,kategori:string>
+
+(2) Filter
+Input [3]: [kaynak#137, kategori#138, tarih#141]
+Condition : (isnotnull(kaynak#137) AND isnotnull(kategori#138))
+
+(3) Project
+Output [2]: [kaynak#137, kategori#138]
+Input [3]: [kaynak#137, kategori#138, tarih#141]
+
+(4) Scan csv 
+Output [2]: [kaynak#1084, tur#1085]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/haber/kaynaklar.csv]
+PushedFilters: [IsNotNull(kaynak)]
+ReadSchema: struct<kaynak:string,tur:string>
+
+(5) Filter
+Input [2]: [kaynak#1084, tur#1085]
+Condition : isnotnull(kaynak#1084)
+
+(6) BroadcastExchange
+Input [2]: [kaynak#1084, tur#1085]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=330]
+
+(7) BroadcastHashJoin
+Left keys [1]: [kaynak#137]
+Right keys [1]: [kaynak#1084]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [3]: [kaynak#137, kategori#138, tur#1085]
+Input [4]: [kaynak#137, kategori#138, kaynak#1084, tur#1085]
+
+(9) HashAggregate
+Input [3]: [kaynak#137, kategori#138, tur#1085]
+Keys [3]: [tur#1085, kaynak#137, kategori#138]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1292L]
+Results [4]: [tur#1085, kaynak#137, kategori#138, count#1293L]
+
+(10) Exchange
+Input [4]: [tur#1085, kaynak#137, kategori#138, count#1293L]
+Arguments: hashpartitioning(tur#1085, kaynak#137, kategori#138, 8), ENSURE_REQUIREMENTS, [plan_id=335]
+
+(11) HashAggregate
+Input [4]: [tur#1085, kaynak#137, kategori#138, count#1293L]
+Keys [3]: [tur#1085, kaynak#137, kategori#138]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1126L]
+Results [4]: [tur#1085, kaynak#137, kategori#138, count(1)#1126L AS count#1127L]
+
+(12) Exchange
+Input [4]: [tur#1085, kaynak#137, kategori#138, count#1127L]
+Arguments: rangepartitioning(tur#1085 ASC NULLS FIRST, kaynak#137 ASC NULLS FIRST, count#1127L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=338]
+
+(13) Sort
+Input [4]: [tur#1085, kaynak#137, kategori#138, count#1127L]
+Arguments: [tur#1085 ASC NULLS FIRST, kaynak#137 ASC NULLS FIRST, count#1127L DESC NULLS LAST], true, 0
+
+(14) AdaptiveSparkPlan
+Output [4]: [tur#1085, kaynak#137, kategori#138, count#1127L]
+Arguments: isFinalPlan=false
+
+

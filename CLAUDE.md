@@ -64,10 +64,11 @@ kanit/     ortam.png, senaryo.txt, spark-ui-*.png, explain-*.txt, olcumler.csv, 
 Komutlar kit klasöründe çalışır: `docker compose exec araclar python araclar/...`, `docker compose exec spark spark-submit is/...`.
 
 ## Adım planı ve durum
+Ayrıntılı bitiriş planı: `docs/BITIRIS-PLANI.md`.
 Bitenleri [x] yap, tarih ve kısa not ekle.
 
 ### Aşama 1 — Başlangıç (22–24 Kas)
-- [ ] A1 Grup, grup kodu, açık GitHub deposu, kit kopyalandı — 2026-11-23: grup kodu belli; kit `github.com/sumeyyekaynak/bsm461-proje-kit`'ten (11d3993) depo köküne kopyalandı; yerel `git init` yapıldı, commit yok. Eksik: şube, GitHub deposu.
+- [ ] A1 Grup, grup kodu, açık GitHub deposu, kit kopyalandı — depo açık ve push'lu (kit 11d3993). Eksik: üye isimleri, şube yazımının hocayla teyidi.
 - [x] A2 `docker compose up -d` + `./dogrula.sh --tam` → `kanit/ortam.png` — 2026-11-23: hepsi ✅, `kanit/ortam.png` kaydedildi (PowerShell çıktısı).
 - [x] A3 Senaryo kartı → `kanit/senaryo.txt`; veri sözlüğü; 4 kusura birer örnek; 4 soru; KVKK notu — 2026-11-23: `analiz/veri_tani.py` ile 1.502 akış mesajı incelendi, sayılar `kanit/olcumler.csv`'de, metin `docs/rapor-taslak.md`'de. KVKK: kişi adı YOK (118 kalıp kelime) — toplu veride tekrar kontrol edilecek. Önemli bulgular: anahtar=kaynak çarpık (%49,9, bölüm dengesi 1,64); boş haber_id tekrar ayıklamayı bozar; Python `lower()` "İ" sorunu.
 - [x] A4 Z1 ölçek hesabı — 2026-11-23: `analiz/olcek.py`; 70,63 GB/gün, 25,78 TB/yıl; ilk tıkanan aktarım + depolama (tam tarama 57,3 sa, disk 5,1 günde dolar); 100×'te tepe 163,5 MB/s > 1 Gb/s. Taslak §4. Eksik: Parquet oranı (A6'dan sonra `--parquet-orani`). Bellek çarpanı 3–5× (H1 §3). H1 §7 eşik tablosu (kullanıcı H01 ders notunu paylaştı) → taslak Tablo 4.2: 1 sa pencere 1–10 GB bandı, 1 gün 10–100 GB, 365 gün > birkaç TB → dağıtık. Ders notları kullanıcıda (H01-ders-notu.pdf); ileride H2–H11 notlarını da kararlara referans için iste.
@@ -76,8 +77,8 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 ### Aşama 2 — Depolama ve toplu (25–29 Kas)
 - [x] A6 (2026-11-23: 5M satır/14 gün; `is/a6_bicim.py` biçim+kodek 3 tur; `is/a6_kirli.py` kirli/tekrar/KVKK; taslak §4, §5.1, §5.2, §10.2. Kararlar: Parquet+gzip, `tarih=` düzeni) `--toplu` üretim; JSON/Parquet boyut ve sorgu süresi; snappy/zstd/gzip; S3 dizin düzeni ve dosya sayısı; kirli veri sayımı
 - [x] A7 (2026-11-23: `is/a7_bolum.py`; taslak §6. Kaynak 4,43 sıcak; kaynak+tarih ile ardışık-süre işi 8,68→3,74 s, görev oranı 12,8→1,49; tekrar fazla sayma %0,207 > kart %0,1; CAP yol başına: alım PC/EC, sunum PA/EC) Bölüm anahtarı adayları (kaynak, kategori, tarih); en dolu ÷ ortalama; tuzlama önce/sonra; tekrar eden olay sayısı; CAP/PACELC
-- [ ] A8 Toplu iş: temizleme + kaynaklar.csv join + toplulaştırma; `explain` → `kanit/explain-1.txt` + yorum; Spark UI ekran görüntüsü; performans kararı (3 tekrar); kirli veri kararı; 2 grafik
-- [ ] A10 Delta: ikinci yazma, DESCRIBE HISTORY, versionAsOf, Ctrl+C atomiklik deneyi (Delta ile çıplak Parquet karşılaştırması)
+- [ ] A8 (2026-12-01: `is/a8_olcum.py` + explain-2, şema/budama ölçümü, X=2 & taban≥20; yalnızca Spark UI görüntüsü eksik. 2026-11-23: `is/toplu_is.py` yeniden yazıldı; explain-1.txt + yorum taslak §7; BHJ 2,211 s ↔ SMJ 5,605 s; kirli veri kararı: işaretle, atma; 3 grafik `analiz/grafikler/`, bulgular §10.3; gündem 3 saatlik bloklar. EKSİK: Spark UI ekran görüntüsü — kullanıcı alacak) Toplu iş: temizleme + kaynaklar.csv join + toplulaştırma; `explain` → `kanit/explain-1.txt` + yorum; Spark UI ekran görüntüsü; performans kararı (3 tekrar); kirli veri kararı; 2 grafik
+- [x] A10 (2026-12-01: `is/a10_delta.py`, taslak §5.3; UPDATE v1; kill -9: Delta 4.990.083 satır ↔ Parquet okunamadı) Delta: ikinci yazma, DESCRIBE HISTORY, versionAsOf, Ctrl+C atomiklik deneyi (Delta ile çıplak Parquet karşılaştırması)
 
 ### Aşama 3 — Akış, servis, arama (30 Kas–4 Ara)
 - [ ] A11 Kafka bölüm sayısı hesabı ve konu yeniden oluşturma; akış işi (pencere, watermark); watermark deneyi (kart oranı ve `--gec-orani 0.3`); yeniden başlatma deneyi; teslim garantisi
@@ -107,4 +108,9 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 - **2026-11-23 · cache() dersi:** 1,6 GB'ı 1 GB sürücüde cache'lemek işi çökertti (kanit/kirilma-a6-cache-oom.log). Kitte büyük ara sonucu cache'leme.
 - **2026-11-23 · Spark'ta kaynak başına sıralı işler için bileşik anahtar (kaynak, tarih).** Ölçüm: 8,68→3,74 s, en uzun/ortanca görev 12,80→1,49; bedel 91 gün-aşırı aralık. Tuzlama sıralı işte anlamı bozar. Sayım/toplamda çözüm gerekmez (combiner).
 - **2026-11-23 · CAP yol başına:** alım (Kafka) C / PC-EC; sunum (Mongo/ES) A / PA-EC.
+- **2026-11-23 · Kirli veri: atma, işaretle** (`kusur` dizisi + karantina tablosu); her soru kendi alanını süzer; başlıksızın konusu metinden. Hepsini atmak %0,199 kayıp > kart %0,1.
+- **2026-11-23 · Join: broadcast (varsayılan) korunur.** 2,211 s ↔ SMJ 5,605 s (3 tur). SMJ ölçümünde AQE eşiği de kapatıldı.
+- **2026-12-01 · Akış 2 eşiği: X = 2, beklenen ≥ 20; oran = gözlenen ÷ (pay × toplam).** 14 günde 0 yanlış uyarı (X=1,75: 4).
+- **2026-12-01 · Boş kategori → "bilinmiyor" (Delta v1 UPDATE);** `kusur` işareti durur. Bedel: 112 dosya yeniden yazıldı.
+- **2026-12-01 · Konu kuralı `is/haber_ortak.py`'de ortak** (Toplu 2 = Akış 1 tanımı).
 - **Hipotez (karar değil, ölçülecek) · watermark:** kart 5 s uyarı ↔ 30 dk geç veri ↔ ≤ %0,1 kayıp çelişkisi. Öneri: `update` çıktı kipi + kısa tetikleyici (uyarı süresi için) + uzun watermark (kayıp sınırı için) + MongoDB upsert. Watermark süresi geç veri dağılımı ölçülünce belirlenecek.
