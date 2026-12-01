@@ -195,3 +195,12 @@ tarih,adim,ne,kac_kez,sonuc,birim,veri_boyutu,nasil
 2026-12-01,A8,Toplu 1 süresi · broadcast kapalı (sort-merge) (planda: SortMergeJoin),3,6.161,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 7.66 / 5.33 / 5.49
 2026-12-01,A8,Spark UI · sort-merge join aşaması (124): en uzun ÷ ortanca görev,1,2.17,kat,4 görev · 4.988.105 satır,Spark UI REST taskSummary (ortanca 789 ms) · görevler 197 / 322 / 789 / 1711 ms · en büyük görev 2.758.754 satır
 2026-12-01,A8,Spark UI · Delta okuma aşaması (141): en uzun ÷ ortanca görev,1,1.05,kat,13 görev · 4.990.083 satır,Spark UI REST taskList · ortanca 1747 ms · en uzun 1834 ms
+2026-12-01,A8,ham satır,1,5000000,satır,5.000.000 ham satır,is/toplu_is.py · okuma 16.3 s
+2026-12-01,A8,temiz tablo satır (tekrarlar atıldıktan sonra),1,4990083,satır,5.000.000 ham satır,is/toplu_is.py · atılan tekrar 9917
+2026-12-01,A8,"kusurlu satır (işaretlendi, karantinaya kopyalandı)",1,9925,satır,5.000.000 ham satır,is/toplu_is.py · size(kusur) > 0
+2026-12-01,A8,konu metinden düzeltilen satır (başlık eksik/boş),1,2034,satır,5.000.000 ham satır,is/toplu_is.py · konu_kaynagi = metin
+2026-12-01,A8,konusu çıkarılamayan satır (başlık ve metin eksik/boş),1,0,satır,5.000.000 ham satır,is/toplu_is.py · konu IS NULL
+2026-12-01,A8,Toplu 1 süresi · broadcast açık (varsayılan) (planda: BroadcastHashJoin),3,3.357,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 2.15 / 4.12 / 3.80
+2026-12-01,A8,Toplu 1 süresi · broadcast kapalı (sort-merge) (planda: SortMergeJoin),3,5.841,s,4.990.083 satır (Delta),is/toplu_is.py · turlar: 7.82 / 5.15 / 4.55
+2026-12-01,A8,Spark UI · sort-merge join aşaması (124) 2. koşu: en uzun ÷ ortanca görev,1,2.10,kat,4 görev · 4.988.105 satır,Spark UI REST taskSummary · 180 / 265 / 694 / 1457 ms · kanit/spark-ui-a8-summary.png
+2026-12-01,A8,Spark UI · Delta okuma aşaması (141) 2. koşu: en uzun ÷ ortanca görev,1,1.10,kat,13 görev · 4.990.083 satır,Spark UI REST taskSummary · ortanca 1381 ms · en uzun 1515 ms

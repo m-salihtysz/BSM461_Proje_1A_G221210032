@@ -128,7 +128,7 @@ Tuzlama yapmadık, çünkü tuz sırayı bozar. Sayım ve toplam işlerinde çö
 | JSON şeması | otomatik çıkarım 12,771 s | **elle 3,774 s** |
 | Tarih filtresi | 14 gün 1,416 s | **1 gün 0,525 s** |
 
-(Join ölçümünü dört ayrı çalıştırmada yineledik; broadcast hep 2,3–3,1 kat hızlı. Tablodaki ilk çalıştırma.)
+(Join ölçümünü beş ayrı çalıştırmada yineledik; broadcast hep daha hızlı, 1,7–3,1 kat. Tablodaki ilk çalıştırma.)
 
 **Delta deneyi.** Yazma sürerken işi `kill -9` ile öldürdük. Delta tablosu 4.990.083 satırla **aynen kaldı**; çıplak
 Parquet'te **bütün veri gitti**. Parquet `overwrite` önce eskiyi siler; Delta yeniyi yanına yazar, en son tek bir günlük kaydıyla görünür kılar.
@@ -196,7 +196,7 @@ Bunların arkasında **üçümüz de durabilmeliyiz**. "Onay" sütunundaki karar
 | Mimari şema ve garanti tablosu | – | §3 | ☐ bekliyor |
 | (kaynak, tarih) bileşik anahtar | 8,68 → 3,74 s | §6 | ☐ bekliyor |
 | Kusurluyu at değil işaretle | Atmak %0,199 > %0,1 | §7 | ☐ bekliyor |
-| Broadcast join | 2,3–3,1 kat hızlı | §7 | ☐ bekliyor |
+| Broadcast join | 1,7–3,1 kat hızlı | §7 | ☐ bekliyor |
 | X = 2, taban ≥ 20 | 0 yanlış uyarı | §7 | ☐ bekliyor |
 | Boş kategori → "bilinmiyor" | 1.978 satır, Delta sürüm 1 | §5.3 | ☐ bekliyor |
 | 4 Kafka bölümü | Dengesizlik 2,04 | §8.1 | ☐ bekliyor |
@@ -257,7 +257,6 @@ Bunları rapor da açıkça yazıyor. Sorulursa saklamayın; ölçüp bildiğimi
 1. **Bölüm 5'teki kararları inceleyin.** Katılmadığınız varsa söyleyin. Hepsi onaylanınca rapor §12'deki "grup incelemesi bekliyor" cümlesini güncelleyeceğiz.
 2. **Sıfırdan kurulum denemesi.** Kodu en az yazan üye, temiz bir klonda [README.md](README.md)'yi baştan sona uygulasın ve takıldığı her yeri yazsın.
 3. **Ad, soyad, numara ve katkı beyanı** (rapor §1 ve §13, sunumun ilk slaydı).
-4. **Spark UI:** Jobs ve Stages görüntüleri kondu (rapor §7); yalnızca sort-merge join aşamasının Summary Metrics görüntüsü eksik (komut README adım 3'te).
-5. **Şube yazımını ("2A") hocayla teyit edin.**
-6. **Sunum provası** (10 dk) ve yedek ekran kaydı.
-7. **Teslim:** 11 Aralık 2026 Cuma 23.59. `git tag teslim`, push, commit kimliğini kapağa yazıp PDF'i yeniden üretmek, SABIS. Geç teslim kabul edilmiyor.
+4. **Şube yazımını ("2A") hocayla teyit edin.**
+5. **Sunum provası** (10 dk) ve yedek ekran kaydı.
+6. **Teslim:** 11 Aralık 2026 Cuma 23.59. `git tag teslim`, push, commit kimliğini kapağa yazıp PDF'i yeniden üretmek, SABIS. Geç teslim kabul edilmiyor.

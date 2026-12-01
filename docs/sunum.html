@@ -8,7 +8,7 @@ th,td{border-bottom:1px solid #bbb;padding:9px 9px;text-align:left}th{color:#555
 <section><h1>Dört soru, dört cevap</h1><table><tr><th>Soru</th><th>Cevap nerede</th><th>Ölçülen sonuç</th></tr>
 <tr><td>Akış 1: son 1 saatin ilk 10 konusu</td><td>Mongo <code>gundem</code></td><td>okuma p99 4,28 ms</td></tr>
 <tr><td>Akış 2: kategori hızı normalin 2 katı</td><td>Mongo <code>uyarilar</code></td><td>tazelik p99 3,19 s</td></tr>
-<tr><td>Toplu 1: kaynak türü × kategori</td><td>Delta + join</td><td>broadcast, sort-merge'den 2,3–3,1× hızlı</td></tr>
+<tr><td>Toplu 1: kaynak türü × kategori</td><td>Delta + join</td><td>broadcast, sort-merge'den 1,7–3,1× hızlı</td></tr>
 <tr><td>Toplu 2: konuların seyri</td><td>Delta</td><td>gündem 3 saatlik bloklar hâlinde</td></tr></table>
 <p>Ölçek: 365 günde 25,78 TB ham → Parquet + gzip ile 1,68 TB. Tıkanan işlemci değil, aktarım ve depolama.</p></section>
 <section><h1>Karar 1 — Watermark 30 dk: uyarıyı geciktirmeden kayıp sıfır</h1><div class="iki"><div><p>Kayıp oranı (54.108 mesaj, aynı anda)</p>

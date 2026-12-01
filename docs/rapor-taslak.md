@@ -356,9 +356,10 @@ filtreli sorgularda (Toplu 2'nin gün aralığı) bölüm budaması devreye gire
 | 23 Kas, 2. | 1,670 s (1,90 / 1,57 / 1,53) | 5,183 s (6,45 / 4,71 / 4,39) | 3,1× |
 | 1 Ara, 1. | 2,597 s (3,65 / 2,05 / 2,09) | 5,971 s (7,37 / 5,34 / 5,20) | 2,3× |
 | 1 Ara, 2. (Şekil 7.1'in koşusu, Delta sürüm 1) | 2,653 s (2,25 / 2,75 / 2,96) | 6,161 s (7,66 / 5,33 / 5,49) | 2,3× |
+| 1 Ara, 3. (Şekil 7.3'ün koşusu, Delta sürüm 1) | 3,357 s (2,15 / 4,12 / 3,80) | 5,841 s (7,82 / 5,15 / 4,55) | 1,7× |
 | Shuffle'a yazılan (Spark UI REST) | **0,028 MB** | 27,147 MB | ~970× |
 
-Dört ayrı çalıştırmada broadcast **2,3–3,1 kat hızlı**; nedeni shuffle: sort-merge büyük tarafı da ağa çıkarır.
+Beş ayrı çalıştırmada broadcast **1,7–3,1 kat hızlı** (tur ortalamaları makinenin o anki yüküyle oynuyor, yön hiç değişmedi); nedeni shuffle: sort-merge büyük tarafı da ağa çıkarır.
 Sonuç birebir aynı (betik her turda karşılaştırır). Sort-merge'ü zorlamak için iki eşik
 kapatıldı: `spark.sql.autoBroadcastJoinThreshold` ve `spark.sql.adaptive.autoBroadcastJoinThreshold` — ikincisi
 kapatılmazsa AQE çalışma anında küçük tarafı görüp broadcast'e geri döner ve ölçüm yanıltır. **Karar:** varsayılan
@@ -386,12 +387,15 @@ AQE her shuffle aşamasını ayrı iş olarak başlattığı için önceki işin
 ![Şekil 7.2](../kanit/spark-ui-a8-stages.png)
 **Şekil 7.2 · Stages.** Sort-merge join (124): 25,9 MiB shuffle okuyor. Delta okuma (141): 36,7 MiB girdi, 10,2 MiB shuffle yazıyor.
 
-**Görev süresi dağılımı** (aynı koşu, Spark UI REST API'si):
+![Şekil 7.3](../kanit/spark-ui-a8-summary.png)
+**Şekil 7.3 · Summary Metrics, aşama 124 (sort-merge join).** Dört görev; en büyüğü 15 MiB / 2.758.754 kayıt, ortanca 6,9 MiB / 1.375.074 kayıt.
 
-| Aşama | Görev | Ortanca | En uzun | En uzun ÷ ortanca |
+**Görev süresi dağılımı** (iki koşu, Spark UI REST API'si; Şekil 7.1–7.2 birinci, Şekil 7.3 ikinci koşudan):
+
+| Aşama | Görev | Ortanca (1. / 2. koşu) | En uzun | En uzun ÷ ortanca |
 |---|---|---|---|---|
-| 141 · Delta okuma + ön toplama | 13 | 1,75 s | 1,83 s | **1,05** — dengeli |
-| 124 · sort-merge join | 4 | 0,79 s | 1,71 s | **2,17** — çarpık |
+| 141 · Delta okuma + ön toplama | 13 | 1,75 / 1,38 s | 1,83 / 1,52 s | **1,05 / 1,10** — dengeli |
+| 124 · sort-merge join | 4 | 0,79 / 0,69 s | 1,71 / 1,46 s | **2,17 / 2,10** — çarpık |
 
 124'te bir görev 4.988.105 satırın 2.758.754'ünü (%55,3) aldı: join anahtarı `kaynak` olduğu için A7'deki sıcak nokta burada da çıkıyor.
 Broadcast, büyük tarafı `kaynak`a göre taşımadığı için bu yığılmadan da kaçınır.
