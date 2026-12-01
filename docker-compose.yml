@@ -84,7 +84,8 @@ services:
   # ── Toplu ve akış işleme: Spark 3.5 — H6, H7, H9, H11 ─────────────────────
   # Kalıcı bir "tezgâh": işleri içinden spark-submit ile çalıştırırsınız.
   spark:
-    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    build: {context: ., dockerfile: spark.Dockerfile}   # kitte hazır imajdı; pymongo eklendi (akış → MongoDB)
+    image: bsm461-spark:1
     container_name: bsm461-spark
     user: root
     command: ["sleep", "infinity"]
@@ -99,6 +100,7 @@ services:
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
       - spark-ivy:/opt/ivy          # indirilen kütüphaneler (ilk çalıştırmada bir kez)
+      - akis-durum:/akis-durum      # akış checkpoint'i (yerel disk; S3 yerine neden: rapor §8)
     depends_on:
       kafka:
         condition: service_healthy
@@ -170,4 +172,5 @@ volumes:
   kafka-veri:
   s3-veri:
   spark-ivy:
+  akis-durum:
   es-veri:

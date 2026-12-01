@@ -1,0 +1,13 @@
+# K5 — akış işi kill -9, 60 s kapalı, aynı checkpoint ile yeniden başlatma · 2026-12-01T15:49:37+03:00
+15:49:37 üretici (100/s, 240 s) ve akış başladı
+15:51:18 akış işi kill -9
+Mongo toplam 9600
+Kafka toplam mesaj 10519
+15:52:24 60 s sonra, yeniden başlatmadan hemen önce
+Mongo toplam 9600
+Kafka toplam mesaj 16931
+15:55:46 ikinci çalıştırma bitti
+Mongo toplam 24000
+Kafka toplam mesaj 24042
+✓ toplam 24.000 olay
+['2026-12-01', 'A11', 'Kafka ↔ Mongo sayım farkı · K5 yeniden başlatma · eksik / fazla', 1, '0 / 0', 'olay', '24042 mesaj · 24000 benzersiz', 'araclar/akis_dogrula.py · Mongo toplamı 24000 · 268 pencere×kategori · tekrar 42']
