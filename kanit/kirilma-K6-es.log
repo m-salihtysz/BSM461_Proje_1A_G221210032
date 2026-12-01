@@ -1,0 +1,19 @@
+# K6 — Elasticsearch durur · 2026-12-01T17:01:26+03:00
+## ES açık
+haberler 10340 sonuç ['İhracat açıklandı', 'İhracat ertelendi', 'İhracat açıklandı']
+haberler_std 3296 sonuç ['Maç açıklandı', 'Maçtaki gelişmeler düştü', 'Sınavdaki gelişmeler artıyor']
+  süre 3.6 s (Python açılışı dahil)
+## ES kapalı
+    raise err from e
+elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -3
+  süre 34.7 s (Python açılışı dahil)
+    raise err from e
+elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -2
+  süre 25.3 s (Python açılışı dahil)
+    raise err from e
+elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -3
+  süre 34.0 s (Python açılışı dahil)
+## ES geri geldi: 30 s sonra ilk başarılı arama
+haberler 10340 sonuç ['İhracat açıklandı', 'İhracat ertelendi', 'İhracat açıklandı']
+haberler_std 3296 sonuç ['Maç açıklandı', 'Maçtaki gelişmeler düştü', 'Sınavdaki gelişmeler artıyor']
+  süre 2.0 s (Python açılışı dahil)

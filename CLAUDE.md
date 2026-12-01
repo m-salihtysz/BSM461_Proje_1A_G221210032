@@ -81,14 +81,14 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 - [x] A10 (2026-12-01: `is/a10_delta.py`, taslak §5.3; UPDATE v1; kill -9: Delta 4.990.083 satır ↔ Parquet okunamadı) Delta: ikinci yazma, DESCRIBE HISTORY, versionAsOf, Ctrl+C atomiklik deneyi (Delta ile çıplak Parquet karşılaştırması)
 
 ### Aşama 3 — Akış, servis, arama (30 Kas–4 Ara)
-- [ ] A11 Kafka bölüm sayısı hesabı ve konu yeniden oluşturma; akış işi (pencere, watermark); watermark deneyi (kart oranı ve `--gec-orani 0.3`); yeniden başlatma deneyi; teslim garantisi
-- [ ] A9 MongoDB: erişim deseni tablosu, veri modeli, shard anahtarı tartışması
-- [ ] A12 Elasticsearch: mapping, Türkçe ve standard analizör karşılaştırması (aynı sorgu, sonuç sayısı), arama + toplama sorgusu
+- [x] A11 (2026-12-01: `is/akis.py`, N=4, watermark 30 dk, yerel checkpoint + RocksDB, K5 0/0; taslak §8) Kafka bölüm sayısı hesabı ve konu yeniden oluşturma; akış işi (pencere, watermark); watermark deneyi (kart oranı ve `--gec-orani 0.3`); yeniden başlatma deneyi; teslim garantisi
+- [x] A9 (2026-12-01: taslak §9.1) MongoDB: erişim deseni tablosu, veri modeli, shard anahtarı tartışması
+- [x] A12 (2026-12-01: `araclar/a12_arama.py`, "ihracatımızdan" 10.340 ↔ 3.296; taslak §9.2) Elasticsearch: mapping, Türkçe ve standard analizör karşılaştırması (aynı sorgu, sonuç sayısı), arama + toplama sorgusu
 
 ### Aşama 4 — Portal ve kırılma (5–7 Ara)
 - [ ] P1 Portal backend'i ES/Mongo'ya bağla, CollectAPI'yi kaldır, Gemini isteğe bağlı
 - [ ] P2 Frontend: arama kutusu, gündem paneli; docker-compose `portal` profili
-- [ ] A14 Z11: en az 3 kırılma noktası; deneyler (Kafka stop, S3 stop, tepe yük, geç veri, ES stop → portal) → `kanit/kirilma-deneyi.*`
+- [x] A14 (2026-12-01: K1–K7, taslak §11) Z11: en az 3 kırılma noktası; deneyler (Kafka stop, S3 stop, tepe yük, geç veri, ES stop → portal) → `kanit/kirilma-deneyi.*`
 
 ### Aşama 5 — Bitiriş (8–11 Ara)
 - [ ] A13 Z10 toparlama · A15 Z0 son hâli (sürümler, tek makine sadeleştirmeleri)
@@ -113,4 +113,8 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 - **2026-12-01 · Akış 2 eşiği: X = 2, beklenen ≥ 20; oran = gözlenen ÷ (pay × toplam).** 14 günde 0 yanlış uyarı (X=1,75: 4).
 - **2026-12-01 · Boş kategori → "bilinmiyor" (Delta v1 UPDATE);** `kusur` işareti durur. Bedel: 112 dosya yeniden yazıldı.
 - **2026-12-01 · Konu kuralı `is/haber_ortak.py`'de ortak** (Toplu 2 = Akış 1 tanımı).
-- **Hipotez (karar değil, ölçülecek) · watermark:** kart 5 s uyarı ↔ 30 dk geç veri ↔ ≤ %0,1 kayıp çelişkisi. Öneri: `update` çıktı kipi + kısa tetikleyici (uyarı süresi için) + uzun watermark (kayıp sınırı için) + MongoDB upsert. Watermark süresi geç veri dağılımı ölçülünce belirlenecek.
+- **2026-12-01 · Watermark 30 dk** (hipotez doğrulandı): kayıp 29 dk %0,129 · 30 dk %0,000; `update` kipi sayesinde tazelik p99 3,19 s. Bedel: durum boyutu.
+- **2026-12-01 · Akış checkpoint'i yerel diskte (`akis-durum` birimi), RocksDB.** S3'te yığın p50 5,00 s ↔ yerel 1,08 s (3 tur).
+- **2026-12-01 · Kafka N = 4.** Anahtar=kaynak %50,9; N artınca denge düzelmiyor (2,04 → 8,14).
+- **2026-12-01 · Spark imajı `spark.Dockerfile` (pymongo).** Mongo bağlayıcısı `$setOnInsert` vermiyor; uyarının ilk tespit anı gerekli.
+- **2026-12-01 · Akış işi düşen sorguyu kendisi yeniden başlatır** (K1: Kafka 60 s durunca sorgu ölüyordu, 15.100 olay sayılmadı → 0/0).

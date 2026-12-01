@@ -1,7 +1,6 @@
-# BSM 461 Büyük Veriye Giriş — Dönem Projesi Raporu (TASLAK)
+# BSM 461 Büyük Veriye Giriş — Dönem Projesi Raporu
 
-> Çalışma taslağı. Başlıklar yönerge Bölüm 6 sırasındadır; her adımda ilgili bölüm doldurulur.
-> **Kural:** buradaki her sayı `kanit/olcumler.csv`'de bir satıra karşılık gelir. Karşılığı olmayan sayı yazılmaz.
+> Bu rapordaki her ölçüm `kanit/olcumler.csv`'de bir satıra karşılık gelir.
 
 ## 1. Kapak
 
@@ -38,11 +37,19 @@
 | Toplu 1 | Kaynak karşılaştırması: kaynak türüne göre (`kaynaklar.csv` join) hacim ve kategori dağılımı | karşılaştırma | A3: kaynak payları çok dengesiz (en büyük kaynak %49,9) |
 | Toplu 2 | Gündem konularının günler ve saatler boyunca seyri: ne zaman başlıyor, ne kadar sürüyor | eğilim | A3: konu yoğunlaşması |
 
-*Ne kurduk ve en önemli üç bulgu en son yazılacak.*
+**Ne kurduk:** haberler Kafka'ya akıyor; tek bir Spark Structured Streaming uygulaması iki akış sorusunu yanıtlayıp MongoDB'ye
+yazıyor. Geçmiş 5.000.000 haber S3'te ham JSON olarak duruyor; Spark toplu işi temizleyip Delta tablosuna, oradan Türkçe
+analizörlü Elasticsearch indeksine taşıyor.
+
+**En önemli üç bulgu:**
+1. **5 s uyarı ↔ 30 dk geç veri ↔ %0,1 kayıp çelişkisi çözülebiliyor:** `update` kipi ile 30 dk watermark kayıp %0,000, tazelik
+   p99 3,19 s. 29 dakika bile yetmiyor (kayıp %0,129). Ama bunun için checkpoint'i S3'ten yerel diske almak gerekti: yığın süresi 5,00 s → 1,08 s.
+2. **Tek bir kaynak (ajans-kuzey) haberlerin %50,9'u;** Kafka bölüm sayısını artırmak bunu dağıtmıyor (N=4'ten 16'ya en dolu
+   bölüm hep %50,9, dengesizlik 2,04 → 8,14). Sıralı toplu işte bileşik anahtar 8,68 s'yi 3,74 s'ye indirdi.
+3. **Kafka 60 s durunca üretici hiç olay kaybetmedi ama akış işi öldü** ve 15.100 olay sayılmadı; kendini aynı checkpoint'ten
+   yeniden başlatan sürümde aynı deney 0 eksik / 0 fazla verdi.
 
 ## 3. Mimari — Z0
-
-> **Taslak (A5, 2026-11-23).** "?" işaretli yerler ilgili adımda ölçülüp doldurulacak (yönerge Adım 5); son hâli Adım 15'te.
 
 **Şekil 3.1 — Omurga şeması (H1 §12) bizim sistemimiz için**
 
@@ -50,8 +57,8 @@
  ①Olay kaynağı          ②Toplama               ③Günlük/Kuyruk          ④Akış işleme                ⑦Servis deposu      ⑧Sunum
  uretici.py ──────────▶ Kafka üretici ───────▶ Kafka 4.0.0 (KRaft) ──▶ Spark 3.5.3 Structured ──▶ MongoDB 7.0 ──────▶ Portal
  (--sablon haber,        acks=all,              konu: haberler           Streaming                   gündem, kategori    FastAPI + React
-  --grup G231210017)     idempotent              bölüm: ? (A11)           pencere: ? watermark: ?     hızı, uyarılar      (/api/gundem,
-      │                                         anahtar: kaynak (?)      (A11)                       (A9)                 /api/news)
+  --grup G231210017)     idempotent              bölüm: 4                 pencere 1 sa/1 dk · 1 dk     hızı, uyarılar      (/api/gundem,
+      │                                         anahtar: kaynak          watermark 30 dk                 (A9)                 /api/news)
       │                                                                                                    ▲                  ▲
       │  --toplu                                                                                           │                  │
       └───────────────▶ ⑤Ham depolama ─────────▶ ⑥Toplu işleme ───────────────────────────────────────────┤                  │
@@ -61,7 +68,7 @@
                                                  → Elasticsearch 8.15.3 (Türkçe analizör, A12) ─────────────────────────────────┘
 ```
 
-| Kutu | Bileşen ve sürüm | Neden bu bileşen (şimdilik) | Karar adımı |
+| Kutu | Bileşen ve sürüm | Neden bu bileşen | Karar adımı |
 |---|---|---|---|
 | ① Olay kaynağı | `araclar/uretici.py` (kit) | Yönerge: üreticiyi siz yazmazsınız | — |
 | ② Toplama | Kafka üretici istemcisi, `acks=all` + idempotent (kit varsayılanı) | Kayıp sınırı ≤ %0,1 → onaysız yazma (acks=0) riskli; bedeli ölçülecek | A11 |
@@ -80,15 +87,15 @@ yazılıyor. Yani ⑤'e giden ok bizde ②'den değil, ①'den çıkıyor.
 
 | Ok | ① Kaç kopya (kit → üretim) | ② Sıra garantisi | ③ Ağ bölünürse | Teslim garantisi |
 |---|---|---|---|---|
-| ① → ② üretici → Kafka | 1 → 1 (istemci) | Bölüm içinde, idempotent üretici yeniden denemede sırayı korur | Üretici yeniden dener, zaman aşımında hata; **?** (A14 `docker compose stop kafka` deneyi) | Ağ kaynaklı tekrar engellenir (idempotent); uygulama tekrarı **engellenmez** (A3: 2 tekrar) |
+| ① → ② üretici → Kafka | 1 → 1 (istemci) | Bölüm içinde, idempotent üretici yeniden denemede sırayı korur | Üretici tamponlar ve yeniden dener: Kafka 60 s ve 77 s kapalıyken 24.000 ve 20.000 olayın hepsi ulaştı (K1) | Ağ kaynaklı tekrar engellenir (idempotent); uygulama tekrarı **engellenmez** → akışta ayıklanır |
 | ② → ③ Kafka konusu | 1 → 3, `min.insync.replicas=2` | Yalnızca **bölüm içinde**; anahtar=kaynak olduğu için kaynak içinde sıralı, kaynaklar arası sıra yok | `acks=all` + min ISR → çoğunluk yoksa yazma durur (**C** tarafı) | — |
-| ③ → ④ Kafka → Spark akış | Checkpoint 1 (S3) → **?** | Bölüm içinde; geç veri olay zamanına göre pencereye girer (watermark) | Tüketici bekler, sonra checkpoint'teki offset'ten devam | Checkpoint → en az bir kez; tam bir kez için idempotent yazma gerekir (**?** A11 yeniden başlatma deneyi) |
-| ④ → ⑦ Spark → MongoDB | 1 → 3 (replica set) | Yok | **?** (A9: yazma onayı `majority` mi?) | **?** (A11: upsert ile idempotent mi?) |
-| ① → ⑤ üretici → S3 ham | 1 → sağlayıcı/çoğaltma | Yok (günlük dosyalar) | **?** (A14 `docker compose stop s3` deneyi) | — |
+| ③ → ④ Kafka → Spark akış | Checkpoint 1 (yerel disk) → çoğaltılmış HDFS/ağ diski | Bölüm içinde; geç veri olay zamanına göre pencereye girer (30 dk watermark) | Sorgu düşer, 10 s arayla aynı checkpoint'ten yeniden başlar: 0 eksik / 0 fazla (K1 2. tur) | Checkpoint → en az bir kez okuma; `kill -9` deneyi: 0 / 0 (K5) |
+| ④ → ⑦ Spark → MongoDB | 1 → 3 (replica set) | Gerekmez: her yazma mutlak sayı, son yazan kazanır | Kitte `w:1`, tek düğüm; üretimde `majority` — yazma durur, akış checkpoint'te bekler | Belirlenimci `_id` + upsert → idempotent; ③→④ ile birlikte **sonuçta tam bir kez** |
+| ① → ⑤ üretici → S3 ham | 1 → sağlayıcı/çoğaltma | Yok (günlük dosyalar) | S3 yokken okuyan/yazan Spark işi 137 s sonra `UnknownHostException` ile düştü (K2); ham veri durduğu için baştan çalıştırılır | — |
 | ⑤ → ⑥ S3 → Spark toplu | — | Gerekmez (toplu) | İş başarısız olur, baştan çalıştırılır (ham veri duruyor, H1 §12) | Yeniden çalıştırılabilir; dönüşümler belirlenimci olmalı (H5 §11) |
-| ⑥ → Delta tablosu | 1 → 3 | — | Delta commit atomik: `kill -9` sonrası eski sürüm aynen okundu (4.990.083 satır, §5.3) | Atomik teslim (Delta günlüğü) |
-| ⑥ → Elasticsearch | 1 düğüm, replika 0 → 3 düğüm, replika 1 | — | **?** (A12/A14: ES durunca portal ne gösteriyor?) | **?** (`haber_id` belge kimliği olursa tekrar = üzerine yazma) |
-| ⑦ → ⑧ servis → portal | — | — | **?** (A14: ES / Mongo kapalıyken portal) | — |
+| ⑥ → Delta tablosu | 1 → 3 | — | Delta commit atomik: S3 yazma ortasında durdu → sürüm 1 aynen (K2); `kill -9` sonrası eski sürüm aynen okundu (4.990.083 satır, §5.3) | Atomik teslim (Delta günlüğü) |
+| ⑥ → Elasticsearch | 1 düğüm, replika 0 → 3 düğüm, replika 1 | — | ES kapalıyken arama 25–35 s askıda kalıp hata verdi (K6) | `_id` satır özetinden (belirlenimci): aynı 100.000 haber ikinci kez yüklenince artış 0 belge |
+| ⑦ → ⑧ servis → portal | — | — | İstemci zaman aşımı şart (K6) | — |
 
 **Tablo 3.2 — Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken**
 
@@ -221,7 +228,7 @@ günün birden çok dosyaya bölünmesi olur. 14 dosya için birleştirme (compa
 
 **Nesne deposunun bedeli (H4 §6.4):** Spark'ın `partitionBy` ile yazdığı çıktı `_temporary/` → asıl dizine
 yeniden adlandırılarak teslim edilir; S3'te bu kopyala + sil'dir, atomik değildir. Yarıda kesilen bir yazma yarım
-bir klasör bırakır ve okuyan iş hata vermeden eksik veri görür → Z7'de Delta ile karşılaştırılacak (A10).
+bir klasör bırakır ve okuyan iş hata vermeden eksik veri görür → §5.3'teki deney bunu gösterdi.
 
 ### 5.3 Tablo biçimi (Z7)
 Ölçüm: `is/a10_delta.py`. Temiz toplu çıktı Delta tablosudur (`s3a://tablolar/haber`, 4.990.083 satır, `tarih` bölümlü, gzip).
@@ -290,7 +297,7 @@ zamana göre sıralar. Görev süreleri Spark UI REST API'sinden (`taskSummary`,
 satırlarını rastgele kovalara dağıtır ve "ardışık" kavramını bozar; sıralı işlerde tuzlama ancak ikinci bir
 birleştirme aşamasıyla çalışır (H5 §6.3). Bileşik anahtar anlamı korur, bedeli ölçülü ve küçüktür (91 aralık,
 5 milyon içinde). Kaynak başına **sayım/toplam** işlerinde ise çözüm gerekmez: combiner sıcak anahtarı map
-tarafında tek sayıya indirir (H5 §6.3). Kafka konusunun anahtarı ayrıca A11'de kararlaştırılacak (aynı çarpıklık,
+tarafında tek sayıya indirir (H5 §6.3). Kafka konusunun anahtarı §8.1'de (aynı çarpıklık,
 A3: bölüm dengesi 1,64).
 
 *Yan bulgu:* kaynak başına ortalama ardışık haber arası ajans-kuzey 0,48 s, ekonomi-gunluk 5,46 s; `kaynak`'ı
@@ -298,7 +305,7 @@ boş kirli kayıtlar ortalama 603 s aralıkla geliyor — kirli kayıtların zam
 
 **Tekrar sonucu değiştiriyor mu? Evet.** Ham 5.000.000 satır, birebir tekilleştirilmiş 4.990.083. Kategori
 sayımında en büyük fazla sayma **%0,207** (teknoloji: +1.048). Bu, kartın kabul ettiği **%0,1**'lik hata payının iki
-katı → toplu işte tekrarlar mutlaka ayıklanmalı (A8). Akışta aynı sorun teslim garantisi olarak çıkar (A11).
+katı → toplu işte tekrarlar mutlaka ayıklanmalı (§7). Akıştaki karşılığı §8.6.
 
 **Çoğaltma (kit → üretim):** Tablo 3.2'de. Kitte her bileşen tek kopya; üretimde Kafka 3 kopya +
 `min.insync.replicas=2`, MongoDB 3 üyeli replica set, Elasticsearch replika ≥ 1, nesne deposu sağlayıcının
@@ -408,20 +415,143 @@ taban/en düşük X ikilisi. Paylar `s3a://islenmis/haber_esik/`: gündem %22,0 
 Sınır: bütün kategoriler birlikte artarsa (kartın ×2 tepesi) pay değişmez, uyarı çıkmaz — bilerek: soru "kategori" patlaması.
 
 ## 8. Akış hattı — Z8
-*(A11)*
 
-**A3'ten gelen ön bulgu — geç veri.** 1.502 mesajın 74'ünde (%4,93) gönderim anı ile `olay_zamani` arasında
-5 saniyeden fazla fark var; gecikme 1,1–30,0 dk, ortanca 15,7 dk. Bu kartla uyumludur (%5, en fazla 30 dk).
-Ortancanın aralığın ortasında olması gecikmenin düzgün dağıldığını düşündürür; öyleyse kayıp ≤ %0,1 sınırı
-için watermark 30 dakikaya yakın olmalıdır. Örnek küçük (74 olay) — karar A11'deki watermark deneyiyle verilecek.
+İş: `is/akis.py` — tek Spark uygulaması, iki `writeStream` (iki ayrı `spark-submit` iki JVM demekti; kitin belleği dar).
+
+### 8.1 Konu tasarımı
+**Bölüm sayısı.** Kartın tepesi 2 × 2.500 = 5.000 haber/s × 327 B = 1,64 MB/s. Ölçülen tek bölüm kapasitesi (3 tur ort.): üretim
+73.334 kayıt/s (acks=all), tüketim 98.411 kayıt/s; yani Kafka açısından **1 bölüm yeter**. Spark'ın paralelliği için 4 çekirdeğe **N = 4**.
+
+**Tablo 8.1 — Bölüm sayısı anahtarı dengelemiyor** (anahtar=`kaynak`, crc32 mod N; N=6 gerçek konuda doğrulandı)
+
+| N | 1 | 2 | 3 | **4** | 6 | 8 | 12 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| En dolu ÷ ortalama | 1,00 | 1,60 | 1,66 | **2,04** | 3,32 | 4,07 | 6,11 | 8,14 |
+| En dolu bölümün payı | %100 | %80,2 | %55,3 | **%50,9** | %55,3 | %50,9 | %50,9 | %50,9 |
+
+%50,9 tek bir anahtarın payıdır; hiçbir N bunu bölemez (H3 §3.2). N=4 bu alt sınıra ulaşan en küçük değerdir; daha fazlası yalnızca boş bölüm
+ekler. **Sıra garantisi** kaynak içinde var, kaynaklar arasında yok; akış soruları kaynak içi sıra istemediği için üretimde anahtar `haber_id`
+olurdu (A7: dengesi 1,00). Kitin üreticisi anahtarı sabitliyor.
+
+**Üretici ayarı.** acks=all + idempotent 73.334 kayıt/s; acks=1 + idempotent kapalı 103.655 kayıt/s (3'er tur; acks=all'un ilk turu soğuk JVM:
+37.977). Bedel ~%29, ama iki değer de ihtiyacın 14 katından fazla → kayıp sınırı ≤ %0,1 olduğu için **acks=all + idempotent** kaldı. Tek
+aracıda acks=all yalnızca lider onayıdır; gerçek koruma üç kopya + `min.insync.replicas=2` ister.
+
+### 8.2 Kararlar
+| Karar | Seçim | Gerekçe |
+|---|---|---|
+| `startingOffsets` | `earliest` | Yalnızca ilk başlatmada geçerli; iş üreticiden sonra açılsa da olay kaçmaz. Sonrasını checkpoint belirler |
+| Akış 1 penceresi | Kayan 1 sa / 1 dk, tetik 60 s | "Son 1 saat, dakikada bir". Her olay 60 pencereye girer; konu başına sayım durumu ~1.455 satır |
+| Akış 2 penceresi | Sabit 1 dk, tetik 1 s | Dakikalık hız; kategoriler sütun → oran için gereken toplam aynı satırda |
+| Çıktı kipi | `update` | `append` pencereyi ancak watermark geçince (30 dk) yazardı → 5 s sınırı imkânsız |
+| İlk 10 | Mongo'da sorgu anında | Akış toplulaştırmasında pencere başına sıralama yapılamaz |
+| Tekrar | `dropDuplicatesWithinWatermark(xxhash64(mesaj))` | `haber_id` boş olabiliyor (A6); özet, 327 B gövdeyi durumda tutmaz. 64 bit özetin çakışması kuramsal olarak mümkün, ölçümlerimizde görülmedi (fark 0) |
+| X | 2 kat, beklenen ≥ 20 | §7: 14 günde 0 yanlış uyarı |
+
+### 8.3 Checkpoint nerede dursun? (5 s sınırını bozan karar)
+**Tablo 8.2 — Akış 2 yığın süresi, 100 haber/s, 3 tur × 60 s, iki sorgu birlikte**
+
+| Durum deposu · checkpoint · bölüm | p50 (ort.) | p99 turlar |
+|---|---|---|
+| RocksDB · **S3** · 4 | 5,00 s | 7,9 / 7,4 / 7,3 s |
+| Bellek · **S3** · 4 | 8,05 s | 9,5 / 9,0 / 10,1 s |
+| **RocksDB · yerel disk · 4** ✓ | **1,08 s** | 2,2 / 1,9 / 2,1 s |
+| Bellek · yerel disk · 4 | 1,00 s | 1,5 / 1,5 / 2,0 s |
+| RocksDB · yerel disk · 1 | 1,36 s | 1,9 / 1,8 / 2,6 s |
+
+S3'te her yığın çok sayıda küçük durum dosyası yazar; nesne deposunun istek gecikmesi (H4 §6.4) tetiğe sığmıyor. Yerel diskte bellek deposu biraz
+daha hızlı (0,08 s), ama durum JVM yığınında büyür; sürücü 1 GB ve 30 dk'lık tekrar anahtarları birikiyor (A6'da bellek taşması yaşadık) → **RocksDB**.
+**Ödün:** yerel disk ölürse checkpoint gider. O zaman iş `earliest`'ten yeniden sayar; yazma idempotent olduğu için Kafka saklama süresi
+içindeki sonuç bozulmaz. Üretimde hızlı ve çoğaltılmış bir dosya sistemi (HDFS) kullanılır.
+
+### 8.4 Watermark: 5 s uyarı ↔ 30 dk geç veri ↔ ≤ %0,1 kayıp
+`is/watermark_deneyi.py`: altı aday aynı anda aynı mesajları işler (54.108 ve 54.097 mesaj, 620 s). Sağlama her satırda 0:
+*girdi = düşen + tekrar + sayılan*.
+
+**Tablo 8.3 — Kayıp oranı (düşen ÷ girdi)**
+
+| Watermark | Kart oranı (%5 geç) | `--gec-orani 0.3` | ≤ %0,1? |
+|---|---|---|---|
+| 2 dk (kitin varsayılanı) | %4,661 (2.522 olay) | %27,404 (14.825) | ✗ |
+| 10 dk | %3,338 | %19,548 | ✗ |
+| 20 dk | %1,617 | %9,642 | ✗ |
+| 29 dk | %0,129 (70) | %0,749 (405) | ✗ |
+| **30 dk** | **%0,000** (0) | **%0,000** (0) | ✓ |
+| 31 dk | %0,000 | %0,000 | ✓ |
+
+**Karar: 30 dk** — sınırı sağlayan en küçük aday. Üretici 54.000 "gönderdi" dedi, girdi 54.108: fazlalık 108 tekrar, hepsi ayıklandı. **Ödün verilen
+şey gecikme değil bellek:** `update` kipi sonucu hemen yazdığı için uzun watermark uyarıyı geciktirmez; bedel tekrar anahtarlarının
+30 dk saklanması. K3'te 936.000 anahtar RocksDB'de 19,6 MB dosya tuttu. (Deney 620 s sürdüğü için 20 dk ve üstü adayların durumu doygunluğa ulaşmadı.)
+Geç oranı %30'a çıkınca da 30 dk yetiyor, çünkü kaybı oran değil **en büyük gecikme** belirliyor; gecikme 30 dk'yı aşarsa kayıp başlar (§11).
+
+### 8.5 Uyarı gecikmesi
+100 haber/s akış + yedi yapay kategori patlaması (`araclar/patlama.py`; kitin üreticisi kategori patlaması üretmiyor, olaylar yine kitin üretecinden).
+
+| Ölçü | Sonuç | Kart: 5 s |
+|---|---|---|
+| Tazelik: en yeni olayın Kafka damgası → Mongo (204 yığın) | p50 1,84 · p99 3,19 · en çok 4,06 s | ✓ |
+| Tetikleyen son olay → tespit (7 patlama) | 0,86–1,50 s | ✓ |
+| Patlamanın **ilk** olayı → tespit (7 patlama) | 1,99–6,18 s, ortanca 4,35 s | 5'i ✓, 2'si ✗ |
+
+Son satır eşiğin dolma süresini de içerir: dakikanın ortasında başlayan patlama önce o dakikada biriken normal haberleri 2 katına geçmek zorunda.
+Bu hattın gecikmesi değil "2 kat" tanımının sonucudur; dakika penceresini kısaltmak bunu iyileştirir ama yanlış uyarıyı artırır. Gündem kategorisinde (pay %22)
+deneme patlaması eşiği geçmedi: oran en çok 1 ÷ 0,22 ≈ 4,5 olabildiği için büyük kategoride 2 kat daha zor aşılır — bilinen sınır.
+
+### 8.6 Yeniden başlatma ve teslim garantisi
+`kanit/kirilma-K5-yeniden-baslatma.log`: üretici çalışırken akış işi `kill -9`, 60 s kapalı, aynı checkpoint ile yeniden. Kafka'da 24.042 mesaj
+(24.000 benzersiz + 42 tekrar), Mongo toplamı 24.000; 268 pencere × kategori hücresinin hepsinde **eksik 0 / fazla 0** (`araclar/akis_dogrula.py`).
+
+**Garanti: sonuçta tam bir kez.** (1) Checkpoint Kafka konumunu ve durumu saklar → çökünce yığın **yeniden** oynatılır (tek başına en az bir kez);
+(2) yazılan değer artış değil **mutlak sayı**, `_id = pencere|kategori` belirlenimci → aynı yığının ikinci yazması aynı belgeyi aynı değerle ezer (H3 §2);
+(3) üreticinin iki kez gönderdikleri özetle ayıklanır. Sınırı: 30 dakikadan uzun aralıkla gelen kopya yakalanmaz. Uyarının ilk tespit anı `$setOnInsert` ile korunur.
 
 ## 9. Servis deposu ve arama — Z6, Z9
-*(A9, A12)*
+
+### 9.1 Servis deposu: MongoDB (Z6)
+**Tablo 9.1 — Erişim desenleri** (her biri 200 sorgu, `araclar/a9_mongo_olcum.py`; kart p99 ≤ 200 ms)
+
+| Soru | Sorgu | İndeks | Canlı veri p50 / p99 | 30 günlük sentetik kopya: indekssiz → indeksli p99 |
+|---|---|---|---|---|
+| Gündem: son pencerenin ilk 10'u | `pencere_son = t`, `sayi` ↓ | `{pencere_son:-1, sayi:-1}` | 0,85 / 4,28 ms (1.507 belge) | **707 → 1,67 ms** (691.200 belge) |
+| Son 20 uyarı | `tespit` ↓ | `{tespit:-1}` | 0,84 / 3,01 ms (8) | 73,7 → 4,65 ms (43.200) |
+| Bir kategorinin son 60 dk'sı | `kategori = k`, `pencere` ↓ | `{kategori:1, pencere:-1}` | 0,72 / 3,02 ms (342) | **447 → 1,62 ms** (388.800) |
+
+Canlı veri küçük olduğu için indekssiz de sınırı tutuyor; büyüyünce tutmuyor: 30 günlük kopyada iki sorgunun p99'u 200 ms'yi aşıyor, indeksle 5 ms'nin altında
+(COLLSCAN 691.200 belge ↔ IXSCAN 10 belge). Belge sayısı saklanan gün ile doğrusal arttığı için eski pencereler üretimde TTL indeksiyle silinir.
+
+**Neden MongoDB:** üç desen de anahtar/aralık + sıralı ilk-N; join yok. Gereken tek yazma özelliği koşullu upsert (`$setOnInsert`) — Redis'te sıralı küme gündemi
+karşılar ama uyarı geçmişi ve kategori aralığı için ayrı yapılar ister; Cassandra yazmada güçlü ama "ilk 10" için `sayi` kümeleme anahtarı olur ve her güncelleme
+sil + yaz gerektirir. PostgreSQL de bu hacimde yeterdi; Mongo'yu kitte hazır oluşu ve shard yolu için seçtik.
+**Model:** gömme yok; bir belge = bir (pencere, anahtar). Gömülü "pencere belgesi + konu dizisi" tek okumada gelirdi ama her yığında bütün diziyi yeniden yazardı.
+**Yazma onayı:** kitte tek düğüm `w:1`; üretimde üç üyeli küme + `majority`.
+**Shard anahtarı:** `pencere` monoton artar → aralık bölümlemede bütün yazmalar son shard'a (H3 sıcak nokta). `hashed(_id)` yazmayı dağıtır ama ilk-10 bütün
+shard'lara gider. Seçimimiz `{pencere_son: "hashed"}`: bir pencerenin ilk-10'u tek shard'dan okunur, art arda pencereler farklı shard'lara düşer; kalan risk, aynı
+dakikada güncellenen pencerelerin yükü.
+
+### 9.2 Arama: Elasticsearch (Z9)
+`araclar/a12_arama.py`: en yeni 100.000 haber, aynı belgeler iki indekste. `dynamic: strict`; `kaynak`/`kategori`/`konu` keyword, `baslik`/`metin` text.
+Türkçe zincir: apostrophe → Türkçe küçük harf (İ→i, I→ı) → stop → stemmer. Belge kimliği satırın özeti (haber_id 1.885 satırda boş): ikinci yükleme 0 yeni belge.
+
+**Tablo 9.2 — Aynı sorgu, sonuç sayısı**
+
+| Sorgu | Türkçe | standard | Sorgu | Türkçe | standard |
+|---|---|---|---|---|---|
+| ihracat | **10.340** | 1.956 | faizlerimizden | 10.235 | **0** |
+| **ihracatımızdan** | **10.340** | 3.296 | hastaneler | 10.284 | 6.423 |
+| seçimlerden | 6.287 | 3.132 | sınavımızdan | 11.974 | 3.118 |
+| İklim | 3.798 | 1.856 | maçlar | 10.261 | 6.357 |
+| iklimdeki | 3.798 | 3.795 | depremlerin | 21.279 | 21.268 |
+
+"ihracatımızdan" 10.340 haber buluyor; içinde "ihracat" kökü geçen haberlerin ayrı sayımı da **tam 10.340** → bu kelimede kaçan da fazladan gelen de sayı olarak yok.
+standard analizör kelimeyi olduğu gibi aradığı için yalnızca aynı çekimi bulur (3.296) ve veride geçmeyen çekimde 0 döner. **Bozduğu:** kök bulma çekimler arası
+ayrımı siler ("maçlar" arayan "maç" haberlerini de alır). Türkçe indeks daha küçük (10,2 ↔ 15,8 MB, az terim) ama indeksleme yavaş (13,1 ↔ 7,5 s, tek ölçüm; ilk sırada olduğu için ısınma maliyetini de ödedi).
+**Toplama:** "ihracatımızdan" eşleşmelerinin kaynağı: ajans-kuzey 5.236 · ajans-guney 2.062 · gazete-merkez 1.194 · portal-hizli 793 · yerel-haber 596 ·
+ekonomi-gunluk 453 (ayrıca kategori ve saatlik `date_histogram`). **Süre (100 sorgu):** arama p50 8,4 / p99 16,5 ms, toplama 7,0 / 12,8 ms (kart ≤ 200 ms ✓).
 
 **A3'ten gelen ön bulgu — Türkçe büyük/küçük harf.** Kelime sayımında Python'un `str.lower()` işlevi
 "İhracatlar" kelimesini `i` + birleşik nokta (U+0307) + "hracatlar" yaptı; kelime noktada bölündü ve `i`,
 `hracatlar` gibi anlamsız parçalar çıktı. Türkçeye özgü küçük harf dönüşümü yapılmazsa "İ" ile başlayan
-kelimeler doğru aranamaz. A12'de Türkçe ve standard analizör bu açıdan da karşılaştırılacak.
+kelimeler doğru aranamaz. Tablo 9.2'deki "İklim" satırı bunun ölçüsüdür.
 
 ## 10. Veri kalitesi ve bulgular — Z10
 
@@ -433,7 +563,7 @@ kimliğidir. Kişi adı geçebilecek tek yer serbest metin alanlarıdır (`basli
 (`is/a6_kirli.py`): **117 farklı kelime, cümle ortasında büyük harfli kelime 0.** (118 ↔ 117 farkı: iki sayım kelimeyi
 farklı böler — akışta Python `\w+`, toplu veride Spark boşluğa göre bölme; sonuç aynı: kalıp kelimeler, özel ad yok.)
 **Karar:** maskeleme gerekmiyor. *Gerçek bir haber akışında* metinde kişi adları olacağı için orada
-kişi adlarını ayıklamak ya da saklama süresini sınırlamak gerekirdi; bu not raporda tartışılacak.
+kişi adlarını ayıklamak ya da saklama süresini sınırlamak gerekirdi. Uyguladığımız: hiçbir alan maskelenmedi.
 
 ### 10.2 Kirli veri
 
@@ -458,15 +588,15 @@ ham satırlar metin olarak tarandı.
 | Tekrar eden `haber_id` | 9.914 | 3 eksik: kimliği boş kayıtların kopyaları kimlikle yakalanamaz |
 | `haber_id`'si olmayan satır | 1.888 | Kimliğe göre ayıklama bunları tek kayda indirip 1.887 haberi sessizce silerdi |
 
-**A8 için sonuç:** tekrar ayıklama birebir satıra göre yapılmalı; kimliksiz kayıtlar için ayrı karar (A8).
+**Uygulanan (§7):** tekrar ayıklama birebir satıra göre; kimliksiz satırlar sayımlarda kaldı, aramada belge kimliği satır özetinden. Ayıklama sonrası 9.925 kusurlu satır (metin 2.044 · baslik 2.034 · kaynak 1.984 · kategori 1.978 · haber_id 1.885) işaretlendi ve karantinaya kopyalandı; 2.034 başlıksızın konusu metinden düzeltildi; 1.978 kategorisizin kategorisi "bilinmiyor" yapıldı; **hiçbir kusurlu satır atılmadı**, yalnızca 9.917 tekrar atıldı.
 `olay_zamani` hiç bozulmuyor (üretici bu alanı kirletmiyor) → olay zamanına göre bölümleme güvenli.
 
 *Akış örneğindeki ilk sayılar (A3):*
 
 | Kusur | Akış örneği (1.502 mesaj) | Örnek | Ne yapacağız |
 |---|---|---|---|
-| Boş değer | 3 kayıt (%0,20): `metin` null = 2, `haber_id` boş = 1 | `H00000127`: `"metin": null` | *(A8'de karar)* |
-| Tekrar eden olay | 2 fazladan mesaj | `H00000330`, `H00001118` ikişer kez, içerik birebir aynı | *(A8/A11'de karar)* |
+| Boş değer | 3 kayıt (%0,20): `metin` null = 2, `haber_id` boş = 1 | `H00000127`: `"metin": null` | İşaretle, karantinaya kopyala, düzeltilebileni düzelt |
+| Tekrar eden olay | 2 fazladan mesaj | `H00000330`, `H00001118` ikişer kez, içerik birebir aynı | Toplu: birebir satır · akış: mesaj özeti |
 
 **Dikkat:** tekrarlar `haber_id`'ye göre ayıklanırsa, `haber_id`'si boş kayıtların hepsi tek kayıt gibi birleşir.
 Önce boş kimlikli kayıtlar ayrılmalı, sonra tekrar ayıklanmalı.
@@ -490,21 +620,48 @@ alıyor (diğer konular %3,9).
 
 ## 11. Bu sistem nerede kırılır? — Z11
 
-Dönem boyunca yaşanan ya da öngörülen kırılmaların ham listesi (sonra tabloya dökülecek):
+### 11.1 Bilerek denenen kırılmalar
+**Tablo 11.1** (kanıt: `kanit/kirilma-K*.log`, sayılar `olcumler.csv`)
+
+| # | Tetikleyen | Belirti — neye bakınca görülür | Ölçülen etki | Kök neden | Ne yaptık / üretimde |
+|---|---|---|---|---|---|
+| K1 | Kafka 60 s durur | Akış günlüğünde `KafkaAdminClient … No resolvable bootstrap urls`, sorgu "terminated"; üretici hiçbir hata göstermiyor | Üretici kaybı **0**; akış 65 s sonra öldü, **15.100 olay sayılmadı** | Spark Kafka kaynağı 3 denemeden sonra sorguyu kalıcı durdurur | `akis.py` düşen sorguyu 10 s arayla aynı checkpoint'ten başlatıyor. 2. tur (77 s kapalı): **0 eksik / 0 fazla**, birikenler 24 s'de bitti. Üretimde 3 aracı, `min.insync.replicas=2`, süreç gözetimi |
+| K2 | S3 durur | Yazan işte `UnknownHostException: s3` | Delta yazması 137 s sonra düştü, tablo sürüm 1 / 4.990.083 satır **aynen**. Akış: 60 s S3'süz **0 / 0** | Delta commit'i yazmadan görünmez; akışın checkpoint'i yerelde | Checkpoint S3'te olsaydı akış da dururdu. Üretimde çok düğümlü nesne deposu; iş yeniden denenir |
+| K3 | Tepe yük | Yığın süresi, `tazelik` p99 | 100 → 6.849 haber/s: p99 2,6–3,0 s (kart tutuyor). ~35 bin/s'ye **ani** sıçramada ilk üç yığın 5,06–6,56 s → **5 s sınırı bozuldu**, sonra ~2 s'ye oturdu | Biriken ilk yığın büyük (213.601 mesaj tek yığında) | `maxOffsetsPerTrigger` ile yığını sınırlamak, önceden ısınmış iş; kartın 5.000/s tepesi bu makinede sığıyor |
+| K4 | Geç veri %5 → %30 | `numRowsDroppedByWatermark` | 30 dk watermark: **%0,000**; 2 dk olsaydı **%27,404** (14.825 olay sessizce atılırdı) | Geç kalan pencere kapanmış | 30 dk; gecikme 30 dk'yı aşarsa yine kaybolur → düşen satır sayacına alarm |
+| K5 | Akış işi `kill -9`, 60 s kapalı | Mongo toplamı durur, Kafka artar (9.600 ↔ 16.931) | Yeniden başlatınca **0 / 0** | — | Checkpoint + idempotent upsert |
+| K6 | Elasticsearch durur | Arama askıda | 25,3–34,7 s sonra hata; geri gelince 30 s'de ilk sonuç | İstemcinin varsayılan yeniden denemesi + ad çözümleme | Portalda kısa zaman aşımı, yeniden deneme yok, "arama şu an kapalı" iletisi; üretimde ≥ 3 düğüm + replika |
+| K7 | Yazma `kill -9` | Parquet: `UNABLE_TO_INFER_SCHEMA` | Delta 4.990.083 satır **aynen**; çıplak Parquet'te **bütün veri gitti** | `overwrite` önce siler, sonra taşır (H4 §6.4) | Delta |
+
+**En kritik üçü.** *K1* en öğreticisiydi: sistemin "sağlam" görünen parçası (üretici) sessizdi, kırılan parça ise iki kapı ötedeydi; panoda sayıların
+durmasından başka belirti yoktu. Ders: tüketici gecikmesi izlenmeli. *K4* sessizdir: hata iletisi yoktur, yalnızca sayılar küçüktür; kitin varsayılanı olan
+2 dakika kartın sınırını 46 kat aşıyordu (%4,661 ↔ %0,1). *K7* tek satırlık bir `overwrite`'ın 5 milyon satırı yok edebildiğini gösterdi.
+
+**Denenmeyen ama bilinen:** Mongo'nun durması (sorgu düşer, aynı yeniden başlatma yolu çalışmalı — denemedik); akışın yerel diskinin kaybı (§8.3 ödünü).
+
+### 11.2 Dönem boyunca yaşanan kırılmalar
+**Tablo 11.2**
 
 | Kırılma | Tetikleyen | Belirti | Ne yaptık / ne yapılmalı |
 |---|---|---|---|
 | Ortam farkı sağlık denetimini kırdı | Windows'ta kapsayıcı içinde `localhost` → `::1` (IPv6); SeaweedFS yalnızca IPv4 dinliyor | `bsm461-s3` "unhealthy"; ona bağlı spark, araclar, s3-kur hiç başlamadı | Denetimde `127.0.0.1` kullanıldı. Ders: sağlık denetimi de bir bağımlılıktır; denetim yanlışsa sağlam servis "ölü" sayılır |
 | Port çakışması | Aynı makinede başka bir Kafka 9092'de | `docker compose up` portu alamaz | Dış port 9094 yapıldı, kapsayıcı içi aynı kaldı |
-| Tek bölüme yığılma | Anahtar = `kaynak`, en büyük kaynak %49,9 | En dolu bölüm ortalamanın 1,64 katı | A11'de anahtar/bölüm tasarımı |
+| Tek bölüme yığılma | Anahtar = `kaynak`, en büyük kaynak %49,9 | En dolu bölüm ortalamanın 1,64 katı | §8.1: N dengeyi düzeltmiyor; üretimde anahtar `haber_id` |
 | Önbellek belleği doldurdu | `is/a6_kirli.py` ilk sürümü 1,6 GB ham metni `cache()` ile belleğe aldı; sürücü belleği 1 GB | GC uyarıları ("GCLocker… too often"), ardından executor kaybı, `Block rdd_3_1 does not exist` — kanıt `kanit/kirilma-a6-cache-oom.log` | `cache()` kaldırıldı, iş tamamlandı. H6 §3.4: yalnızca belleğe sığan ara sonuç önbelleğe alınır. Üretimde: executor belleği veriye göre boyutlandırılır, `persist(MEMORY_AND_DISK)` |
 | Bellek baskısı (yazma) | `partitionBy(tarih)` ile Parquet yazarken her görev aynı anda 8–12 dosya açık tutuyor | `MemoryManager: Total allocation exceeds 95%… Scaling row group sizes to 63%` | Row group'lar küçülüyor (Parquet verimi düşer); A6'da bilinçli kabul. Üretimde daha çok bellek ya da yazmadan önce `repartition("tarih")` (her görev tek tarih yazar) |
 | Kirli anahtar | `kaynak` alanı boş/eksik kayıt | Gruplamada `None` grubu (ekonomi'de 274 haber); Python tarafında sıralama çöktü | Kirli kayıtlar temizlenmeden toplulaştırılmamalı (A8) |
 | Satır sonu (CRLF) | Windows'ta klonlanan `bin/spark-submit` CRLF'e dönerse | Bütün `spark-submit` çağrıları başarısız | `.gitattributes` ile LF zorunlu (kitte var) |
+| Delta UPDATE ilk denemede çöktü | Yazma sırasında başka bir Spark sürücüsü de açıktı, takas alanı doluydu | `DeltaFileFormatWriter: Job … aborted` | Tablo sürüm 0'da kaldı; ikinci deneme geçti (`kanit/kirilma-a10-update-bellek.md`; bellek nedeni çıkarım). Kural: aynı anda tek `spark-submit` |
+| Akış yığınları 1 s tetiğe yetişmedi | Checkpoint S3'te | `Current batch is falling behind`, p50 5,00 s | Yerel disk (§8.3) |
 
 ## 12. Yapay zekâ kullanım beyanı — Z12
-*(Sürekli güncellenecek.)* Claude Code (Anthropic): kit kurulumu ve Windows sorunlarının teşhisi, `analiz/veri_tani.py`
-betiğinin yazımı, rapor taslağının ilk metni. Kararlar (sorular, kabul edilen bulgular) grupça verildi.
+| Araç | Nerede | Ne kadarı |
+|---|---|---|
+| Claude Code (Anthropic, VS Code) | Kit kurulumu ve Windows sorunlarının teşhisi; `is/`, `analiz/`, `araclar/a9_*`, `a12_*`, `akis_dogrula.py`, `patlama.py` betikleri; deneylerin çalıştırılması; rapor ve sunum metninin ilk hâli | Kodun ve ilk metnin büyük bölümü |
+| claude.ai sohbeti | Bitiriş planının çıkarılması (`docs/BITIRIS-PLANI.md`) | Planın tamamı |
+
+Sayılar yapay zekâ çıktısı değil, bu makinede çalıştırılan komutların çıktısıdır (`kanit/`). Soruların seçimi, kodek ve dizin düzeni (gzip, `tarih=`) grupça
+onaylandı; A8–A14 kararları (X = 2, N = 4, 30 dk watermark, yerel checkpoint, MongoDB modeli) ölçüme dayanarak önerildi ve **grup incelemesi bekliyor** *(teslimden önce üyeler onaylayıp bu cümleyi güncellesin)*.
 
 ## 13. Katkı beyanı
 *(doldurulacak)*

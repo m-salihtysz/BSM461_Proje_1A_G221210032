@@ -150,3 +150,38 @@ tarih,adim,ne,kac_kez,sonuc,birim,veri_boyutu,nasil
 2026-12-01,A11,watermark 31 dk · gec30 · kayıp,1,0.000,%,54097 mesaj · 620 s,is/watermark_deneyi.py · düşen 0 / girdi 54097 · tekrar 97 · sayılan 54000 · sağlama farkı 0 · durumda en çok 54000 anahtar (SST 1.1 MB) · yığın 58
 2026-12-01,A11,Kafka ↔ Mongo sayım farkı · K1 Kafka 60 s durdu · eksik / fazla,1,15100 / 0,olay,24042 mesaj · 24000 benzersiz,araclar/akis_dogrula.py · Mongo toplamı 8900 · 269 pencere×kategori · tekrar 42
 2026-12-01,A11,Kafka ↔ Mongo sayım farkı · K1 · 2. tur (kendini yeniden başlatır) · eksik / fazla,1,0 / 0,olay,20037 mesaj · 20000 benzersiz,araclar/akis_dogrula.py · Mongo toplamı 20000 · 255 pencere×kategori · tekrar 37
+2026-12-01,A10,yarıda kesme · delta · K2 öncesi · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 35 · _temporary 0 · _SUCCESS yok · son sürüm 1
+2026-12-01,A10,yarıda kesme · delta · K2 S3 yazma ortasında durdu · okunan satır,1,4990083,satır,4.990.083 satır,is/a10_delta.py · veri dosyası 35 · _temporary 0 · _SUCCESS yok · son sürüm 1
+2026-12-01,A11,Kafka ↔ Mongo sayım farkı · K2 akış sırasında S3 60 s durdu · eksik / fazla,1,0 / 0,olay,15026 mesaj · 15000 benzersiz,araclar/akis_dogrula.py · Mongo toplamı 15000 · 250 pencere×kategori · tekrar 26
+2026-12-01,A11,Kafka ↔ Mongo sayım farkı · K3 tepe yük (100→10000/s) · eksik / fazla,1,0 / 0,olay,937842 mesaj · 936000 benzersiz,araclar/akis_dogrula.py · Mongo toplamı 936000 · 306 pencere×kategori · tekrar 1842
+2026-12-01,A14,K3 tepe yük · istenen 100/s · tazelik p50 / p99 / en çok,41,1.79 / 2.78 / 2.78,s,6000 olay · gerçek 100/s,is/akis.py · yığın süresi p50 1.39 s p99 2.41 s · işleme hızı 100 mesaj/s · 42 yığın
+2026-12-01,A14,K3 tepe yük · istenen 500/s · tazelik p50 / p99 / en çok,45,1.74 / 2.63 / 2.63,s,30000 olay · gerçek 484/s,is/akis.py · yığın süresi p50 1.37 s p99 2.05 s · işleme hızı 481 mesaj/s · 46 yığın
+2026-12-01,A14,K3 tepe yük · istenen 2500/s · tazelik p50 / p99 / en çok,48,1.85 / 2.98 / 2.98,s,150000 olay · gerçek 2206/s,is/akis.py · yığın süresi p50 1.27 s p99 2.31 s · işleme hızı 2202 mesaj/s · 48 yığın
+2026-12-01,A14,K3 tepe yük · istenen 5000/s · tazelik p50 / p99 / en çok,43,1.76 / 2.89 / 2.89,s,250000 olay · gerçek 4032/s,is/akis.py · yığın süresi p50 1.36 s p99 2.42 s · işleme hızı 4038 mesaj/s · 44 yığın
+2026-12-01,A14,K3 tepe yük · istenen 10000/s · tazelik p50 / p99 / en çok,48,1.83 / 2.85 / 2.85,s,500000 olay · gerçek 6849/s,is/akis.py · yığın süresi p50 1.49 s p99 2.50 s · işleme hızı 6879 mesaj/s · 49 yığın
+2026-12-01,A12,indeksleme süresi · haberler,1,13.1,s,100000 haber (en yeni),araclar/a12_arama.py · bulk
+2026-12-01,A12,indeks boyutu · haberler,1,10.2,MB,100000 haber (en yeni),araclar/a12_arama.py · 100000 belge
+2026-12-01,A12,indeksleme süresi · haberler_std,1,7.5,s,100000 haber (en yeni),araclar/a12_arama.py · bulk
+2026-12-01,A12,indeks boyutu · haberler_std,1,15.8,MB,100000 haber (en yeni),araclar/a12_arama.py · 100000 belge
+2026-12-01,A12,aynı haberler ikinci kez yüklenince belge artışı,1,0,belge,100000 haber (en yeni),araclar/a12_arama.py · belirlenimci _id → üzerine yazma
+2026-12-01,A12,sonuç sayısı · ihracat · Türkçe / standard,1,10340 / 1956,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['ihracat'] / ['ihracat']
+2026-12-01,A12,sonuç sayısı · ihracatımızdan · Türkçe / standard,1,10340 / 3296,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['ihracat'] / ['ihracatımızdan']
+2026-12-01,A12,sonuç sayısı · seçimlerden · Türkçe / standard,1,6287 / 3132,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['seçim'] / ['seçimlerden']
+2026-12-01,A12,sonuç sayısı · depremlerin · Türkçe / standard,1,21279 / 21268,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['depre'] / ['depremlerin']
+2026-12-01,A12,sonuç sayısı · İklim · Türkçe / standard,1,3798 / 1856,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['ikl'] / ['iklim']
+2026-12-01,A12,sonuç sayısı · iklimdeki · Türkçe / standard,1,3798 / 3795,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['ikl'] / ['iklimdeki']
+2026-12-01,A12,sonuç sayısı · faizlerimizden · Türkçe / standard,1,10235 / 0,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['faiz'] / ['faizlerimizden']
+2026-12-01,A12,sonuç sayısı · hastaneler · Türkçe / standard,1,10284 / 6423,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['hastane'] / ['hastaneler']
+2026-12-01,A12,sonuç sayısı · sınavımızdan · Türkçe / standard,1,11974 / 3118,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['sınav'] / ['sınavımızdan']
+2026-12-01,A12,sonuç sayısı · maçlar · Türkçe / standard,1,10261 / 6357,haber,100000 haber (en yeni),araclar/a12_arama.py · belirteç ['maç'] / ['maçlar']
+2026-12-01,A12,referans · başlık/metninde 'ihracat' kökü geçen haber,1,10340,haber,100000 haber (en yeni),araclar/a12_arama.py · Python alt dizgi sayımı
+2026-12-01,A12,toplama sorgusu · ihracatımızdan → kaynak dağılımı,1,ajans-kuzey 5236 / ajans-guney 2062 / gazete-merkez 1194 / portal-hizli 793 / yerel-haber 596 / ekonomi-gunluk 453,haber,100000 haber (en yeni),araclar/a12_arama.py · terms + date_histogram
+2026-12-01,A12,arama süresi p50 / p99,100,8.4 / 16.5,ms,100000 haber (en yeni),araclar/a12_arama.py · 100 sorgu
+2026-12-01,A12,toplama süresi p50 / p99,100,7.0 / 12.8,ms,100000 haber (en yeni),araclar/a12_arama.py · 100 sorgu
+2026-12-01,A11,Kafka ↔ Mongo sayım farkı · K3b 4 üretici · eksik / fazla,1,0 / 0,olay,1502987 mesaj · 1500000 benzersiz,araclar/akis_dogrula.py · Mongo toplamı 1500000 · 270 pencere×kategori · tekrar 2987
+2026-12-01,A14,K1 · Kafka dönünce birikenin işlenmesine kadar geçen süre,1,24,s,20.000 olay · Kafka 77 s kapalı,kanit/kirilma-K1-kafka.log + akis-progress-k1b.jsonl (13:37:16 → 13:37:40 yığını 10.019 mesaj)
+2026-12-01,A14,K1 · Kafka durduktan akış sorgusunun ölmesine (ilk sürüm),1,65,s,24.000 olay,kanit/kirilma-K1-kafka.log (16:27:08 → 13:28:13 UTC)
+2026-12-01,A14,K2 · S3 durunca Delta yazma işinin hata vermesine,1,137,s,4.990.083 satır,kanit/kirilma-K2-s3.log · tablo sürüm 1'de kaldı
+2026-12-01,A14,K3b · 4 üretici · yük başında tazelik (ilk 3 yığın) / oturduktan sonra,16,5.06–6.56 / 1.76–3.87,s,1.500.000 olay · Akış 2 girdi hızı 33–41 bin/s,tazelik koleksiyonu + akis-progress-k3b.jsonl · tek yığın en çok 213.601 mesaj
+2026-12-01,A14,K6 · ES kapalıyken aramanın hata vermesi,3,34.7 / 25.3 / 34.0,s,1 sorgu,kanit/kirilma-K6-es.log (Python açılışı dahil; ES açıkken 3.6 ve 2.0 s)
+2026-12-01,A14,K6 · ES yeniden başlatıldıktan sonra ilk başarılı arama,1,30,s,100.000 haber × 2 indeks,kanit/kirilma-K6-es.log
