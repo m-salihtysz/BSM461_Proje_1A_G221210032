@@ -68,7 +68,7 @@ Ayrıntılı bitiriş planı: `docs/BITIRIS-PLANI.md`. **2026-12-04:** bütün A
 Bitenleri [x] yap, tarih ve kısa not ekle.
 
 ### Aşama 1 — Başlangıç (22–24 Kas)
-- [ ] A1 Grup, grup kodu, açık GitHub deposu, kit kopyalandı — depo açık ve push'lu (kit 11d3993). Eksik: üye isimleri, şube yazımının hocayla teyidi.
+- [x] A1 Grup, grup kodu, açık GitHub deposu — 2026-12-04: üyeler Talha Göneç (G221210032), Mehmet Salih Tüysüz (G231210017), Yunus Suntay (G231210039); şube 1A; depo BSM461_Proje_1A_G221210032.
 - [x] A2 `docker compose up -d` + `./dogrula.sh --tam` → `kanit/ortam.png` — 2026-11-23: hepsi ✅, `kanit/ortam.png` kaydedildi (PowerShell çıktısı).
 - [x] A3 Senaryo kartı → `kanit/senaryo.txt`; veri sözlüğü; 4 kusura birer örnek; 4 soru; KVKK notu — 2026-11-23: `analiz/veri_tani.py` ile 1.502 akış mesajı incelendi, sayılar `kanit/olcumler.csv`'de, metin `docs/rapor-taslak.md`'de. KVKK: kişi adı YOK (118 kalıp kelime) — toplu veride tekrar kontrol edilecek. Önemli bulgular: anahtar=kaynak çarpık (%49,9, bölüm dengesi 1,64); boş haber_id tekrar ayıklamayı bozar; Python `lower()` "İ" sorunu.
 - [x] A4 Z1 ölçek hesabı — 2026-11-23: `analiz/olcek.py`; 70,63 GB/gün, 25,78 TB/yıl; ilk tıkanan aktarım + depolama (tam tarama 57,3 sa, disk 5,1 günde dolar); 100×'te tepe 163,5 MB/s > 1 Gb/s. Taslak §4. Eksik: Parquet oranı (A6'dan sonra `--parquet-orani`). Bellek çarpanı 3–5× (H1 §3). H1 §7 eşik tablosu (kullanıcı H01 ders notunu paylaştı) → taslak Tablo 4.2: 1 sa pencere 1–10 GB bandı, 1 gün 10–100 GB, 365 gün > birkaç TB → dağıtık. Ders notları kullanıcıda (H01-ders-notu.pdf); ileride H2–H11 notlarını da kararlara referans için iste.

@@ -2,6 +2,7 @@
 
 **BSM 461 Büyük Veriye Giriş · Dönem Projesi · Şablon 4 (Metin / haber akışı)**
 Grup kodu **G221210032** · Şube **1A** · Sakarya Üniversitesi, 2026–2027 Güz
+Üyeler: Talha Göneç (G221210032) · Mehmet Salih Tüysüz (G231210017) · Yunus Suntay (G231210039)
 
 Saniyede yüzlerce Türkçe haberin aktığı bir haber toplayıcı için uçtan uca büyük veri hattı: haberler Kafka'ya girer, Spark
 canlı akışta gündemi ve kategori patlamalarını, geçmiş veride kaynak ve konu eğilimlerini hesaplar; sonuçlar MongoDB'de,

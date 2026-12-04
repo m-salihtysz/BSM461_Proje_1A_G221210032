@@ -8,7 +8,7 @@
 |---|---|
 | Grup kodu | G221210032 |
 | Şube | 1A |
-| Üyeler | *(doldurulacak)* |
+| Üyeler | Talha Göneç (G221210032) · Mehmet Salih Tüysüz (G231210017) · Yunus Suntay (G231210039) |
 | Şablon | 4 — Metin / haber akışı analitiği |
 | Depo | https://github.com/yonzbro/BSM461_Proje_1A_G221210032 |
 | Teslim commit'i | *(`git rev-parse teslim`)* |
@@ -26,8 +26,8 @@
 | Saklama | ham veri 30 gün |
 | Servis sorgusu | p99 en fazla 2.000 ms |
 
-**Grup kodu düzeltmesi.** Çalışmanın ilk bölümü yanlışlıkla G231210017 koduyla (üyelerden birinin numarası, en küçüğü
-değil) yapıldı. 4 Aralık 2026'da hata fark edildi; yönergenin SSS'sine uyularak veri doğru kodla (G221210032) yeniden
+**Grup kodu düzeltmesi.** Çalışmanın ilk bölümü yanlışlıkla G231210017 koduyla yapıldı. Bu Mehmet Salih
+Tüysüz'ün numarasıdır; üç numaranın en küçüğü ise Talha Göneç'in G221210032'sidir. 4 Aralık 2026'da hata fark edildi; yönergenin SSS'sine uyularak veri doğru kodla (G221210032) yeniden
 üretildi ve bu rapordaki **bütün** ölçümler yeni veriyle tekrarlandı. Eski ölçümler yalnızca git geçmişinde durur; rapora
 girmedi. Kod ve deney betikleri iki koşuda aynıdır.
 
