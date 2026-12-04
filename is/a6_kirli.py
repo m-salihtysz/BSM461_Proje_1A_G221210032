@@ -16,7 +16,7 @@ spark.sparkContext.setLogLevel("WARN")
 HAM = "s3a://ham/haber/"
 ALANLAR = ["olay_zamani", "haber_id", "kaynak", "kategori", "baslik", "metin"]
 OLCUM = "/kit/kanit/olcumler.csv"
-VERI = "5.000.000 satır (14 gün)"
+VERI = "5.000.000 satır (30 gün)"
 BUGUN = datetime.date.today().isoformat()
 satirlar = []
 

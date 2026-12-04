@@ -20,7 +20,7 @@ ap.add_argument("--hiz", type=int, default=300)
 ap.add_argument("--sure", type=int, default=10)
 ap.add_argument("--konu", default="haberler")
 a = ap.parse_args()
-olay = uretec("haber", random.Random(time.time_ns()), "G231210017")
+olay = uretec("haber", random.Random(time.time_ns()), "G221210032")
 p = Producer({"bootstrap.servers": KAFKA, "acks": "all", "enable.idempotence": True, "linger.ms": 20})
 print("ilk_olay", datetime.now(timezone.utc).replace(tzinfo=None).isoformat(), a.kategori, flush=True)
 for _ in range(a.sure * 10):

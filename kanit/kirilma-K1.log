@@ -1,0 +1,16 @@
+# K1 · 2026-12-04T15:12:10+03:00 · 600 haber/s (kartın ortalaması) · checkpoint s3a://islenmis/akis-hk1-1796386316
+# Kafka 60 s durur
+15:13:50 Kafka durduruldu
+15:14:55 Kafka başlatıldı
+15:19:33 bitti
+--- üretici
+  168.000 olay gönderildi
+  174.000 olay gönderildi
+✓ toplam 180.000 olay
+--- akış (yeniden başlatma, hata ve uyarı özeti)
+      1 12:15:16 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 76958 milliseconds
+      1 12:15:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 60000 milliseconds, but spent 79617 milliseconds
+      2 Caused by: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: describeTopics
+      2 java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: describeTopics
+15:19:33 Mongo toplam 180000
+['2026-12-04', 'A11', 'Kafka ↔ Mongo sayım farkı · K1 · eksik / fazla', 1, '0 / 0', 'olay', '180373 mesaj · 180000 benzersiz', 'araclar/akis_dogrula.py · Mongo toplamı 180000 · 70 pencere×kategori · tekrar 373']

@@ -26,7 +26,7 @@ HAM = "s3a://ham/haber/"
 HEDEF = "s3a://islenmis/haber_olcum/{}"          # ölçüm kopyaları; asıl işlenmiş veri A8'de yazılır
 KODEKLER = ["snappy", "zstd", "gzip"]
 OLCUM = "/kit/kanit/olcumler.csv"
-VERI = "5.000.000 satır (14 gün)"
+VERI = "5.000.000 satır (30 gün)"
 BUGUN = datetime.date.today().isoformat()
 
 SEMA = T.StructType([T.StructField(ad, T.StringType()) for ad in
@@ -75,7 +75,10 @@ ham = spark.read.schema(SEMA).json(HAM)
 
 # ── 1. Parquet'e yaz: her kodek için bir kez (yazma süresi + boyut) ─────────
 print("Parquet yazılıyor…")
-parq = ham.withColumn("olay_zamani", F.to_timestamp("olay_zamani")).withColumn("tarih", F.to_date("olay_zamani"))
+# repartition("tarih"): her görev yalnızca kendi günlerini yazar. Olmadan 30 günlük veride yazma belleği taştı
+# (kanit/kirilma-a6-yazma-oom.log).
+parq = (ham.withColumn("olay_zamani", F.to_timestamp("olay_zamani")).withColumn("tarih", F.to_date("olay_zamani"))
+           .repartition("tarih"))
 for kod in KODEKLER:
     yol = HEDEF.format(kod)
     t, _ = sure(lambda: parq.write.mode("overwrite").option("compression", kod).partitionBy("tarih").parquet(yol))

@@ -9,11 +9,11 @@ Birimler ondalık: 1 MB = 10^6 bayt, 1 GB = 10^9, 1 TB = 10^12, 1 PB = 10^15.
 import argparse
 
 # kanit/senaryo.txt
-HIZ = 2_500          # ortalama olay/s
-TEPE_CARPAN = 2      # en yoğun saat ÷ ortalama
-SAKLAMA_GUN = 365
-# kanit/olcumler.csv (A3, 1.502 mesaj)
-BAYT_OLAY = 327
+HIZ = 600            # ortalama olay/s
+TEPE_CARPAN = 8      # en yoğun saat ÷ ortalama
+SAKLAMA_GUN = 30
+# kanit/olcumler.csv (A3, 1.501 mesaj)
+BAYT_OLAY = 325
 
 GUN_S = 86_400
 GBIT_MB_S = 125      # 1 Gbit/s ağ kartı = 125 MB/s (tanım gereği: 10^9 bit / 8)

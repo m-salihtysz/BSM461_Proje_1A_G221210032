@@ -1,13 +1,13 @@
-SENARYO KARTI · grup G231210017 · şablon haber
+SENARYO KARTI · grup G221210032 · şablon haber
 ────────────────────────────────────────────────────────────────
 Sistem             bir haber toplayıcı
-Ortalama hız       saniyede 2.500 haber
-Tepe yük           en yoğun saatte ortalamanın 2 katı
-Uyarı süresi       akış sorusunun cevabı en geç 5 saniyede çıkmalı
-Geç veri           olayların %5'i en fazla 30 dakika geç gelir
-Kayıp sınırı       sayıma girmeyen (geç kalıp atılan): olayların en fazla %0.1'i
-Saklama            ham veri 365 gün saklanır
-Servis sorgusu     p99 en fazla 200 ms
+Ortalama hız       saniyede 600 haber
+Tepe yük           en yoğun saatte ortalamanın 8 katı
+Uyarı süresi       akış sorusunun cevabı en geç 600 saniyede çıkmalı
+Geç veri           olayların %1'i en fazla 2 dakika geç gelir
+Kayıp sınırı       sayıma girmeyen (geç kalıp atılan): hiçbir olay kaybolmamalı
+Saklama            ham veri 30 gün saklanır
+Servis sorgusu     p99 en fazla 2000 ms
 ────────────────────────────────────────────────────────────────
 Bu kart sizin sisteminizin GERÇEK koşullarıdır. Ölçek (Z1), Kafka bölüm sayısı ve watermark (Z8),
 servis deposu (Z6) kararlarınızı bu sayılara dayandırın. Kitteki veri bu sistemin bilgisayarınıza

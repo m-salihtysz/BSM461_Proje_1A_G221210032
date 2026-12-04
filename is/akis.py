@@ -1,19 +1,20 @@
 # -*- coding: utf-8 -*-
 """AKIŞ HATTI — Kafka (haberler) → Spark Structured Streaming → MongoDB. İki akış sorusu tek uygulamada.
 
-  1) docker compose exec araclar python araclar/uretici.py --grup G231210017 --sablon haber --hiz 100
+  1) docker compose exec araclar python araclar/uretici.py --grup G221210032 --sablon haber --hiz 100
   2) docker compose exec spark spark-submit is/akis.py                # Ctrl+C ile dur; aynı checkpoint'ten devam eder
 
   Akış 1 · son 1 saatte en çok geçen 10 konu  → Mongo bsm461.gundem        (1 sa kayan pencere, 1 dk adım, 1 dk tetik)
-  Akış 2 · kategori hızı normalin X katı → uyarı → bsm461.kategori_hizi, bsm461.uyarilar  (1 dk sabit pencere, 1 s tetik)
+  Akış 2 · kategori hızı normalin X katı → uyarı → bsm461.kategori_hizi, bsm461.uyarilar  (1 dk sabit pencere, 10 s tetik)
 
 Neden böyle (gerekçe ve ölçümler: docs/rapor-taslak.md §8):
   * Tek uygulama: iki ayrı spark-submit iki ayrı JVM demek (bellek). İki sorgunun tetiği ve checkpoint'i ayrıdır.
   * outputMode=update: sonuç HEMEN yazılır (5 s uyarı), geç olay aynı pencereyi sonradan düzeltir. append olsaydı
-    pencere ancak watermark geçince (30 dk sonra) yazılırdı.
-  * Watermark 30 dk: kartın kayıp sınırı ≤ %0,1 ve en geç olay 30 dk (H11; ölçüm: is/watermark_deneyi.py).
+    pencere ancak watermark geçince yazılırdı (Akış 1'de 1 sa pencere + 3 dk → 63 dk > kartın 600 s'si).
+  * Watermark 3 dk: kart "hiçbir olay kaybolmamalı", en geç olay 2 dk. Sıfır kaybın ölçülen alt sınırı 120 s; 1 dk pay
+    bırakıldı (bedeli ~8.000 anahtar daha, <1 MB). Ölçüm: is/watermark_deneyi.py, rapor §8.4.
   * Tekrar: dropDuplicatesWithinWatermark — anahtar mesajın TAMAMININ 64 bit özeti (haber_id boş olabiliyor, A6).
-    Özet, 327 baytlık gövdeyi durumda saklamamak için.
+    Özet, 325 baytlık gövdeyi durumda saklamamak için.
   * Yazma: update kipi MUTLAK sayıyı verir, _id belirlenimci (pencere|anahtar) → aynı yığın iki kez işlense de
     aynı belge aynı değerle ezilir (idempotent, H3 §2). checkpoint + idempotent yazma = sonuçta tam bir kez.
   * Akış 2'de kategoriler SÜTUN: pencere başına tek satır → oran için gereken dakika toplamı aynı satırda gelir.
@@ -30,12 +31,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--sablon", default="haber", choices=["haber"])
 ap.add_argument("--konu", default="haberler")
 ap.add_argument("--soru", default="1,2", help="çalışacak akış soruları")
-ap.add_argument("--watermark", default="30 minutes")
+ap.add_argument("--watermark", default="3 minutes")
 ap.add_argument("--tetik1", default="60 seconds")
-ap.add_argument("--tetik2", default="1 second")
+ap.add_argument("--tetik2", default="10 seconds", help="kart: uyarı ≤ 600 s; 10 s yığına boşluk bırakır (rapor §8)")
 ap.add_argument("--x", type=float, default=2.0, help="A8: normalin kaç katı")
 ap.add_argument("--taban", type=float, default=20, help="A8: en az beklenen haber")
-ap.add_argument("--checkpoint", default="file:///akis-durum", help="yerel disk: S3 checkpoint 5 s sınırını bozuyor (rapor §8)")
+ap.add_argument("--checkpoint", default="s3a://islenmis/akis-durum", help="S3: kapsayıcı/disk kaybından etkilenmez; yığın ~5 s, kart 600 s (rapor §8)")
 ap.add_argument("--vt", default="bsm461", help="MongoDB veritabanı")
 ap.add_argument("--bolum", type=int, default=4, help="durum bölümü (shuffle.partitions); checkpoint'e yazılır, sonra değişmez")
 ap.add_argument("--durum", default="rocksdb", choices=["rocksdb", "bellek"], help="durum deposu")

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """A11 · Z8 — watermark deneyi: aynı olaylar, aynı anda, altı aday watermark.
 
-  docker compose exec spark spark-submit is/watermark_deneyi.py --konu haberler-wm --sure 600 --ad kart
-  (aynı anda: uretici.py … --konu haberler-wm --hiz 100 --sure 560 [--gec-orani 0.3])
+  docker compose exec spark spark-submit is/watermark_deneyi.py --konu hwm --sure 400 --ad kart
+  (aynı anda: uretici.py … --konu hwm --hiz 100 --sure 330 [--gec-orani 0.3])
 
 Neden böyle:
   * Adaylar ayrı koşularda değil AYNI uygulamada yan yana: hepsi birebir aynı mesajları aynı sırayla görür.
@@ -17,7 +17,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--konu", required=True)
 ap.add_argument("--sure", type=int, default=600)
 ap.add_argument("--ad", required=True)
-ap.add_argument("--adaylar", default="2,10,20,29,30,31")
+ap.add_argument("--adaylar", default="60,90,110,120,130,180", help="saniye")
 a = ap.parse_args()
 spark = (SparkSession.builder.appName("watermark").config("spark.sql.shuffle.partitions", 1)
          .config("spark.sql.streaming.stateStore.providerClass",
@@ -25,7 +25,7 @@ spark = (SparkSession.builder.appName("watermark").config("spark.sql.shuffle.par
 spark.sparkContext.setLogLevel("ERROR")
 pencere, ilerleme, sorgular = {}, {}, {}
 
-for dk in [int(x) for x in a.adaylar.split(",")]:
+for dk in [int(x) for x in a.adaylar.split(",")]:          # dk = aday, SANİYE
     pencere[dk], ilerleme[dk] = {}, {}
 
     def topla(df, _, dk=dk):
@@ -35,7 +35,7 @@ for dk in [int(x) for x in a.adaylar.split(",")]:
          .option("startingOffsets", "earliest").load()
          .select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"), F.xxhash64("value").alias("ozet"))
          .select(F.to_timestamp("o.olay_zamani").alias("olay_zamani"), "ozet")
-         .withWatermark("olay_zamani", f"{dk} minutes").dropDuplicatesWithinWatermark(["ozet"])
+         .withWatermark("olay_zamani", f"{dk} seconds").dropDuplicatesWithinWatermark(["ozet"])
          .groupBy(F.window("olay_zamani", "1 minute").alias("w")).agg(F.count("*").alias("n"))
          .select(F.col("w.start").alias("s"), "n"))
     sorgular[dk] = (d.writeStream.queryName(f"wm{dk}").outputMode("update").foreachBatch(topla)
@@ -64,7 +64,7 @@ for dk, q in sorgular.items():
     sayilan = sum(pencere[dk].values())
     en_cok = max(s["numRowsTotal"] for s in ded)
     bellek = max(s["customMetrics"].get("rocksdbSstFileSize", 0) for s in ded)
-    satirlar.append(olcum_satiri("A11", f"watermark {dk} dk · {a.ad} · kayıp", f"{100*dusen/girdi:.3f}", "%",
+    satirlar.append(olcum_satiri("A11", f"watermark {dk} s · {a.ad} · kayıp", f"{100*dusen/girdi:.3f}", "%",
                     f"is/watermark_deneyi.py · düşen {dusen} / girdi {girdi} · tekrar {tekrar} · sayılan {sayilan}"
                     f" · sağlama farkı {girdi-dusen-tekrar-sayilan} · durumda en çok {en_cok} anahtar (SST {bellek/1e6:.1f} MB)"
                     f" · yığın {len(ps)}", 1, f"{girdi} mesaj · {a.sure} s"))

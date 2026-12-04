@@ -1,0 +1,33 @@
+# Kırılma: partitionBy(tarih) yazması bellek taşması — is/a6_bicim.py, 2026-12-04
+# Veri: 5.000.000 satır / 30 gün (G221210032). Aynı iş 14 günlük veride uyarıyla geçiyordu (Tablo 11.2).
+# Neden: 30 gün → günlük ham dosya ~54 MB; Spark bir göreve birden çok günü verir, görev başına 8–12 Parquet yazıcı açık kalır; sürücü 1 GB.
+# Çözüm: yazmadan önce repartition("tarih") — her görev tek gün yazar.
+
+##### is/a6_bicim.py 13:59:59
+Parquet yazılıyor…
+11:00:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+11:00:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 84.44% for 9 writers
+11:00:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+11:00:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+11:00:59 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+11:01:08 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+11:01:08 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 76.00% for 10 writers
+11:01:08 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 69.09% for 11 writers
+11:01:08 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 63.33% for 12 writers
+...
+92:java.lang.OutOfMemoryError: Java heap space
+167:Caused by: java.lang.OutOfMemoryError: Java heap space
+227:Caused by: java.lang.OutOfMemoryError: Java heap space
+...
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+HATA: is/a6_bicim.py
+##### BITTI 14:01:35

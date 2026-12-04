@@ -28,30 +28,30 @@ Condition : isnotnull(konu#56)
 Input [3]: [konu#56, saat_tr#58, tarih#54]
 Keys [3]: [tarih#54, saat_tr#58, konu#56]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#2386L]
-Results [4]: [tarih#54, saat_tr#58, konu#56, count#2387L]
+Aggregate Attributes [1]: [count#3031L]
+Results [4]: [tarih#54, saat_tr#58, konu#56, count#3032L]
 
 (4) Exchange
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2387L]
-Arguments: hashpartitioning(tarih#54, saat_tr#58, konu#56, 8), ENSURE_REQUIREMENTS, [plan_id=3160]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3032L]
+Arguments: hashpartitioning(tarih#54, saat_tr#58, konu#56, 8), ENSURE_REQUIREMENTS, [plan_id=3262]
 
 (5) HashAggregate
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2387L]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3032L]
 Keys [3]: [tarih#54, saat_tr#58, konu#56]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#2303L]
-Results [4]: [tarih#54, saat_tr#58, konu#56, count(1)#2303L AS count#2304L]
+Aggregate Attributes [1]: [count(1)#2948L]
+Results [4]: [tarih#54, saat_tr#58, konu#56, count(1)#2948L AS count#2949L]
 
 (6) Exchange
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2304L]
-Arguments: rangepartitioning(tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2304L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=3163]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#2949L]
+Arguments: rangepartitioning(tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2949L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=3265]
 
 (7) Sort
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2304L]
-Arguments: [tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2304L DESC NULLS LAST], true, 0
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#2949L]
+Arguments: [tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2949L DESC NULLS LAST], true, 0
 
 (8) AdaptiveSparkPlan
-Output [4]: [tarih#54, saat_tr#58, konu#56, count#2304L]
+Output [4]: [tarih#54, saat_tr#58, konu#56, count#2949L]
 Arguments: isFinalPlan=false
 
 
@@ -73,7 +73,7 @@ AdaptiveSparkPlan (8)
 Output [3]: [konu#56, saat_tr#58, tarih#54]
 Batched: true
 Location: PreparedDeltaFileIndex [s3a://tablolar/haber]
-PartitionFilters: [isnotnull(tarih#54), (tarih#54 = 2026-11-15)]
+PartitionFilters: [isnotnull(tarih#54), (tarih#54 = 2026-11-10)]
 PushedFilters: [IsNotNull(konu)]
 ReadSchema: struct<konu:string,saat_tr:int>
 
@@ -85,30 +85,30 @@ Condition : isnotnull(konu#56)
 Input [3]: [konu#56, saat_tr#58, tarih#54]
 Keys [3]: [tarih#54, saat_tr#58, konu#56]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#2484L]
-Results [4]: [tarih#54, saat_tr#58, konu#56, count#2485L]
+Aggregate Attributes [1]: [count#3129L]
+Results [4]: [tarih#54, saat_tr#58, konu#56, count#3130L]
 
 (4) Exchange
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2485L]
-Arguments: hashpartitioning(tarih#54, saat_tr#58, konu#56, 8), ENSURE_REQUIREMENTS, [plan_id=3199]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3130L]
+Arguments: hashpartitioning(tarih#54, saat_tr#58, konu#56, 8), ENSURE_REQUIREMENTS, [plan_id=3301]
 
 (5) HashAggregate
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2485L]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3130L]
 Keys [3]: [tarih#54, saat_tr#58, konu#56]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#2399L]
-Results [4]: [tarih#54, saat_tr#58, konu#56, count(1)#2399L AS count#2400L]
+Aggregate Attributes [1]: [count(1)#3044L]
+Results [4]: [tarih#54, saat_tr#58, konu#56, count(1)#3044L AS count#3045L]
 
 (6) Exchange
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2400L]
-Arguments: rangepartitioning(tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2400L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=3202]
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3045L]
+Arguments: rangepartitioning(tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#3045L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=3304]
 
 (7) Sort
-Input [4]: [tarih#54, saat_tr#58, konu#56, count#2400L]
-Arguments: [tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#2400L DESC NULLS LAST], true, 0
+Input [4]: [tarih#54, saat_tr#58, konu#56, count#3045L]
+Arguments: [tarih#54 ASC NULLS FIRST, saat_tr#58 ASC NULLS FIRST, count#3045L DESC NULLS LAST], true, 0
 
 (8) AdaptiveSparkPlan
-Output [4]: [tarih#54, saat_tr#58, konu#56, count#2400L]
+Output [4]: [tarih#54, saat_tr#58, konu#56, count#3045L]
 Arguments: isFinalPlan=false
 
 

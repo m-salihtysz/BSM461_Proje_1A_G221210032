@@ -1,0 +1,14 @@
+# K5 · 2026-12-04T15:04:28+03:00 · 600 haber/s (kartın ortalaması) · checkpoint s3a://islenmis/akis-hk5-1796385855
+# akış işi kill -9, 60 s kapalı, aynı checkpoint ile yeniden
+15:06:09 akış işi kill -9
+15:06:12 Mongo toplam 52800
+15:07:13 60 s sonra yeniden başlatma
+15:07:14 Mongo toplam 52800
+15:11:44 bitti
+--- üretici
+  132.000 olay gönderildi
+  138.000 olay gönderildi
+✓ toplam 144.000 olay
+--- akış (yeniden başlatma, hata ve uyarı özeti)
+15:11:44 Mongo toplam 144000
+['2026-12-04', 'A11', 'Kafka ↔ Mongo sayım farkı · K5 · eksik / fazla', 1, '0 / 0', 'olay', '144304 mesaj · 144000 benzersiz', 'araclar/akis_dogrula.py · Mongo toplamı 144000 · 61 pencere×kategori · tekrar 304']

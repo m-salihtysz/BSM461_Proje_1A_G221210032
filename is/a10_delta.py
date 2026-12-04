@@ -30,7 +30,7 @@ spark.conf.set("spark.sql.parquet.compression.codec", "gzip")
 satirlar = []
 
 
-def kaydet(ne, sonuc, birim, nasil, veri="4.990.083 satır"):
+def kaydet(ne, sonuc, birim, nasil, veri="temiz Delta tablosu"):
     satirlar.append(olcum_satiri("A10", ne, sonuc, birim, f"is/a10_delta.py · {nasil}", 1, veri))
 
 

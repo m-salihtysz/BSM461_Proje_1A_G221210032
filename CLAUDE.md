@@ -8,9 +8,9 @@ Bu dosya Claude Code için proje bağlamıdır. Her oturumun başında oku, "Dur
 - Görev: başlangıç kiti (Docker: Kafka 4.0 KRaft, S3/SeaweedFS, Spark 3.5 + Delta, Elasticsearch, Kibana, MongoDB) üzerinde uçtan uca büyük veri hattı kurmak. Her kararı **ölçümle** gerekçelendirmek.
 - Şablon: **4 — Metin / haber akışı analitiği**. Konu: `haberler`. Alanlar: olay_zamani, haber_id, kaynak, kategori, baslik, metin. Boyut tablosu: kaynaklar.csv (tür, şehir, kuruluş yılı).
 - Öne çıkan katman: ters indeks ve Türkçe analiz (Elasticsearch zorunlu). "ihracatımızdan" araması "ihracat" geçen haberi bulmalı.
-- Grup kodu: `G231210017` (üç öğrenci numarasının en küçüğü). Şube: `2A` (kullanıcı "2 a" dedi; ad içinde boşluk olamayacağı için 2A yazıldı — hocanın beklediği yazımı teyit et).
-- Depo: https://github.com/yonzbro/BSM461_Proje_2A_G231210017 · rapor: `BSM461_Proje_2A_G231210017.pdf` · sunum: `…_sunum.pdf`.
-- Senaryo kartı (`kanit/senaryo.txt`): 2.500 haber/s · tepe ×2 · uyarı 5 s · geç veri %5, en fazla 30 dk · kayıp ≤ %0,1 · saklama 365 gün · servis p99 200 ms.
+- Grup kodu: `G221210032` (üç öğrenci numarasının en küçüğü; 2026-12-04'e kadar yanlışlıkla G231210017 kullanıldı → bütün veri ve ölçümler yeni kodla yenilendi). Şube: `1A` (kullanıcı 2026-12-04'te bildirdi).
+- Depo: https://github.com/yonzbro/BSM461_Proje_1A_G221210032 · rapor: `BSM461_Proje_1A_G221210032.pdf` · sunum: `…_sunum.pdf`.
+- Senaryo kartı (`kanit/senaryo.txt`): 600 haber/s · tepe ×8 · uyarı 600 s · geç veri %1, en fazla 2 dk · **hiçbir olay kaybolmamalı** · saklama 30 gün · servis p99 2.000 ms. Toplu veri: 5.000.000 haber / 30 gün.
 - Depo adı: `BSM461_Proje_<şube>_<grupkodu>` (açık/public).
 - **Teslim: 11 Aralık 2026 Cuma 23.59.** Geç teslim kabul edilmez. `git tag teslim` + push, commit kimliği rapor kapağına yazılır.
 
@@ -64,7 +64,7 @@ kanit/     ortam.png, senaryo.txt, spark-ui-*.png, explain-*.txt, olcumler.csv, 
 Komutlar kit klasöründe çalışır: `docker compose exec araclar python araclar/...`, `docker compose exec spark spark-submit is/...`.
 
 ## Adım planı ve durum
-Ayrıntılı bitiriş planı: `docs/BITIRIS-PLANI.md`.
+Ayrıntılı bitiriş planı: `docs/BITIRIS-PLANI.md`. **2026-12-04:** bütün A3–A14 adımları G221210032 verisiyle yeniden koşuldu (aşağıdaki eski tarihli notların sayıları geçersiz).
 Bitenleri [x] yap, tarih ve kısa not ekle.
 
 ### Aşama 1 — Başlangıç (22–24 Kas)
@@ -98,6 +98,16 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 
 ## Kararlar günlüğü
 (Her önemli kararı tarih, karar, gerekçe ve ölçüm referansıyla buraya ekle.)
+
+**2026-12-04 · Grup kodu düzeltmesi (G231210017 → G221210032, şube 2A → 1A).** Aşağıdaki 2026-11-23 ve 2026-12-01 kayıtlarındaki
+SAYILAR eski koda aittir ve geçersizdir; yöntemler aynı kaldı. Yeni kodla kararlar:
+- **Kodek Parquet + gzip** (108,0 MB, sorgu 0,742 s — bu veride hem en küçük hem en hızlı).
+- **Yazmadan önce `repartition("tarih")`** — 30 günlük veride `partitionBy` yazması OOM verdi (kanit/kirilma-a6-yazma-oom.log).
+- **Checkpoint S3'te, Akış 2 tetiği 10 s** (eskisi yerel disk + 1 s). S3 yığın p50 4,93 s ↔ yerel 1,57 s, ama kart 600 s; S3 dayanıklı. Bedel K2: S3 60 s durunca akış 89 s bekledi, 0/0.
+- **Watermark 3 dk** (eskisi 30 dk). Sıfır kayıp alt sınırı 120 s (110 s %30 geçte 4 olay kaçırdı) + 1 dk pay.
+- **X = 2, taban ≥ 20** (değişmedi; 30 günde 0 yanlış uyarı). **Kafka N = 4** (en dolu %45,0; bir bölüm boş).
+- **Z1 dürüst sonuç:** 30 gün Parquet 33 GB → kartın 1× ölçeği tek makineye sığar; dağıtık gerekçesi büyüme + sıfır kayıp.
+- Deney betikleri depoda: `deneyler/` (checkpoint, watermark, uyarı, kırılma K1–K7).
 
 - **2026-11-23 · S3 sağlık denetimi `localhost` → `127.0.0.1`** (docker-compose.yml). Windows'ta kapsayıcı içinde `localhost` önce `::1`'e çözülüyor; SeaweedFS yalnızca IPv4 dinliyor → denetim hep başarısız, spark/araclar hiç başlamıyordu. Kanıt: `wget localhost:9333` reddedildi, `127.0.0.1:9333` exit 0. Z11 adayı (ortam farkı bağımlı servisleri durdurdu). README'de belirtilecek.
 - **2026-11-23 · Kafka dış portu `9094:9092`** (docker-compose.yml). Kullanıcının başka projesi (`kayma-izleme`) 9092'yi kullanıyor. Kapsayıcı içi aynı: araçlar `kafka:29092`, yönergedeki `exec kafka … localhost:9092` komutları değişmeden çalışır. Bedel: Windows'tan doğrudan bağlanan istemci, duyurulan `localhost:9092`'ye yönlenir (bizde yok). README'de belirtilecek.

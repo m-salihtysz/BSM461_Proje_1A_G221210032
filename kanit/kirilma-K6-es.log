@@ -1,24 +1,15 @@
-# K6 — Elasticsearch durur · 2026-12-01T17:01:26+03:00
-## ES açık
-haberler 10340 sonuç ['İhracat açıklandı', 'İhracat ertelendi', 'İhracat açıklandı']
-haberler_std 3296 sonuç ['Maç açıklandı', 'Maçtaki gelişmeler düştü', 'Sınavdaki gelişmeler artıyor']
-  süre 3.6 s (Python açılışı dahil)
-## ES kapalı
-    raise err from e
-elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -3
-  süre 34.7 s (Python açılışı dahil)
-    raise err from e
-elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -2
-  süre 25.3 s (Python açılışı dahil)
-    raise err from e
-elastic_transport.ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve 'elasticsearch' ([Errno -3
-  süre 34.0 s (Python açılışı dahil)
-## ES geri geldi: 30 s sonra ilk başarılı arama
-haberler 10340 sonuç ['İhracat açıklandı', 'İhracat ertelendi', 'İhracat açıklandı']
-haberler_std 3296 sonuç ['Maç açıklandı', 'Maçtaki gelişmeler düştü', 'Sınavdaki gelişmeler artıyor']
-  süre 2.0 s (Python açılışı dahil)
-## Düzeltme sonrası — portal (2 s sınır)
-ES kapal�: 503 2.219257s
-ES kapal�: 503 2.235491s
-ES kapal�: 503 2.216827s
-g�ndem ES kapal�yken: 200 0.213768s
+# K6 — Elasticsearch durur · 2026-12-04T15:42:09+03:00
+ES açıkken: istemci araması 2.3 s (Python açılışı dahil)
+ES açıkken portal /api/news: 200 0.550536
+ES açıkken portal /api/news: 200 0.220929
+ES açıkken portal /api/news: 200 0.239621
+15:42:16 Elasticsearch durduruldu
+ES kapalıyken istemci araması hata verene kadar: 33.7 s
+ES kapalıyken istemci araması hata verene kadar: 34.1 s
+ES kapalıyken istemci araması hata verene kadar: 34.5 s
+ES kapalıyken portal /api/news: 503 2.229586 · ileti: {"detail":"Arama şu an yanıt vermiyor"}
+ES kapalıyken portal /api/news: 503 2.232025 · ileti: {"detail":"Arama şu an yanıt vermiyor"}
+ES kapalıyken portal /api/news: 503 2.228148 · ileti: {"detail":"Arama şu an yanıt vermiyor"}
+Aynı anda portal /api/gundem: 200 0.363027
+15:44:15 Elasticsearch başlatıldı
+ES yeniden başlatıldıktan sonra portalda ilk başarılı arama: 30 s

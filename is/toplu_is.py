@@ -74,7 +74,8 @@ temiz = (tekil
 # Bölüm: tarih (A6 kararı — sorgular tarih aralıklı; kaynak çok çarpık). Kodek: gzip (A6).
 if not a.atla_yazma:
     t0 = time.time()
-    temiz.write.format("delta").mode("overwrite").partitionBy("tarih").save(TABLO)
+    # repartition("tarih"): tekrar ayıklama satırları karıştırır; her görev 30 günün hepsini yazmasın (a6 bellek taşması).
+    temiz.repartition("tarih").write.format("delta").mode("overwrite").partitionBy("tarih").save(TABLO)
     kaydet("Delta yazma süresi (temiz tablo)", f"{time.time()-t0:.1f}", "s", "tek ölçüm")
 tablo = spark.read.format("delta").load(TABLO)
 if not a.atla_yazma:
@@ -126,7 +127,7 @@ def olc(ad, ayarlar):
     plan = df._jdf.queryExecution().executedPlan().toString()
     tur = "BroadcastHashJoin" if "BroadcastHashJoin" in plan else ("SortMergeJoin" if "SortMergeJoin" in plan else "?")
     kaydet(f"Toplu 1 süresi · {ad} (planda: {tur})", f"{sum(sureler)/len(sureler):.3f}", "s",
-           "turlar: " + " / ".join(f"{x:.2f}" for x in sureler), a.tekrar, "4.990.083 satır (Delta)")
+           "turlar: " + " / ".join(f"{x:.2f}" for x in sureler), a.tekrar, f"{ozet['n']:,} satır (Delta)".replace(",", "."))
     return sonuc
 
 

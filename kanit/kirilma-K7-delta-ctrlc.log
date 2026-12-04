@@ -1,20 +1,13 @@
-# K7 — yazma yarıda kesilir (kill -9) · Delta ↔ çıplak Parquet · 2026-12-01T15:10:26+03:00
-## Önce
+# K7 — yazma ortasında kill -9 · 2026-12-04T15:36:32+03:00 · 4.990.060 satır, overwrite
+== delta · önce
   son sürüm: 0
-  yarıda kesme · delta · önce · okunan satır                   4990083 satır
-  yarıda kesme · parquet · önce · okunan satır                 4990083 satır
-## delta: yazma başladıktan 8 s sonra kill -9
-YAZMA BAŞLIYOR
+  yarıda kesme · delta · önce · okunan satır                   4990060 satır
+15:37:55 yazma başladıktan 8 s sonra kill -9
+== delta · kesmeden sonra
   son sürüm: 0
-  yarıda kesme · delta · yazma başladıktan 8 s sonra kill -9 · okunan satır 4990083 satır
-## parquet: yazma başladıktan 8 s sonra kill -9
-YAZMA BAŞLIYOR
-  yarıda kesme · parquet · yazma başladıktan 8 s sonra kill -9 · okunan satır OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. satır
-## delta: yazma başladıktan 18 s sonra kill -9 (2. deneme)
-YAZMA BAŞLIYOR
-  son sürüm: 1
-  yarıda kesme · delta · yazma başladıktan 18 s sonra kill -9 · okunan satır 4990083 satır
-## parquet: yazma başladıktan 18 s sonra kill -9 (2. deneme)
-YAZMA BAŞLIYOR
-YAZMA BİTTİ (kesilemedi!)
-  yarıda kesme · parquet · yazma başladıktan 18 s sonra kill -9 · okunan satır 4990083 satır
+  yarıda kesme · delta · yazma+8s kill -9 · okunan satır       4990060 satır
+== parquet · önce
+  yarıda kesme · parquet · önce · okunan satır                 4990060 satır
+15:39:15 yazma başladıktan 8 s sonra kill -9
+== parquet · kesmeden sonra
+  yarıda kesme · parquet · yazma+8s kill -9 · okunan satır     OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. satır

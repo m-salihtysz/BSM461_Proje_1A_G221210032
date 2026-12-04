@@ -42,7 +42,7 @@ ax.barh(hacim["kaynak"], hacim["count"], color=[TUR_RENK[t] for t in hacim["tur"
 for y, (n, tur) in enumerate(zip(hacim["count"], hacim["tur"])):
     ax.text(n + toplam * 0.005, y, f"{n:,}".replace(",", ".") + f"  (%{100*n/toplam:.1f})",
             va="center", fontsize=10, color=METIN2)
-ax.set_xlabel("haber sayısı (14 gün, tekrarlar ve kaynağı/kategorisi boş kayıtlar hariç)")
+ax.set_xlabel("haber sayısı (30 gün, tekrarlar ve kaynağı/kategorisi boş kayıtlar hariç)")
 ax.set_xlim(0, hacim["count"].max() * 1.32)
 ax.xaxis.grid(True, color=IZGARA, linewidth=0.8)
 ax.set_axisbelow(True)
@@ -87,7 +87,8 @@ seyir = seyir.loc[seyir.mean(axis=1).sort_values(ascending=False).index]
 fig, ax = plt.subplots(figsize=(12, 5.2))
 im = ax.imshow(seyir.values, cmap=MAVI, aspect="auto", interpolation="nearest", vmin=0)
 gunler = [i for i, z in enumerate(seyir.columns) if z.hour == 0]
-ax.set_xticks(gunler, [seyir.columns[i].strftime("%d.%m") for i in gunler], fontsize=9)
+etiket = gunler[::max(1, len(gunler) // 15)]                                 # en çok ~15 etiket: üst üste binmesin
+ax.set_xticks(etiket, [seyir.columns[i].strftime("%d.%m") for i in etiket], fontsize=9)
 ax.set_yticks(range(seyir.shape[0]), seyir.index, fontsize=10)
 for g in gunler[1:]:
     ax.axvline(g - 0.5, color=ZEMIN, linewidth=1.2)                     # gün ayracı: zemin renginde ince boşluk
@@ -97,7 +98,7 @@ cb.set_label("o saatteki haberler içinde pay (%)")
 cb.outline.set_visible(False)
 for k in ax.spines.values():
     k.set_visible(False)
-ax.set_title("Şekil 10.3 — Gündem konularının saat saat seyri (14 gün)", loc="left", fontsize=12)
+ax.set_title("Şekil 10.3 — Gündem konularının saat saat seyri (30 gün)", loc="left", fontsize=12)
 fig.tight_layout()
 fig.savefig(CIKTI / "grafik3_konu_seyri.png", dpi=200)
 

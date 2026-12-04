@@ -1,0 +1,14 @@
+# K2 · 2026-12-04T15:19:57+03:00 · 600 haber/s (kartın ortalaması) · checkpoint s3a://islenmis/akis-hk2-1796386784
+# S3 60 s durur (checkpoint S3'te)
+15:21:38 S3 durduruldu
+15:22:42 S3 başlatıldı
+15:27:20 bitti
+--- üretici
+  168.000 olay gönderildi
+  174.000 olay gönderildi
+✓ toplam 180.000 olay
+--- akış (yeniden başlatma, hata ve uyarı özeti)
+      1 12:23:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 10000 milliseconds, but spent 89494 milliseconds
+      1 12:23:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 60000 milliseconds, but spent 77584 milliseconds
+15:27:20 Mongo toplam 180000
+['2026-12-04', 'A11', 'Kafka ↔ Mongo sayım farkı · K2 · eksik / fazla', 1, '0 / 0', 'olay', '180373 mesaj · 180000 benzersiz', 'araclar/akis_dogrula.py · Mongo toplamı 180000 · 70 pencere×kategori · tekrar 373']

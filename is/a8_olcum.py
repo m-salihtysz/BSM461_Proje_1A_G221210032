@@ -8,7 +8,7 @@ Neden böyle:
   * X eşiği mutlak hız üzerinden değil PAY üzerinden ölçülür: toplu veri ≈ 4,1 haber/s, akış başka hızda. Oran =
     gözlenen ÷ (kategorinin payı × o dakikanın toplamı). Gece/gündüz farkı ve --hiz bu oranda sadeleşir.
   * "En az beklenen" tabanı: 3 haber beklenen dakikada 9 haber gelmesi gürültüdür (sayım gürültüsü ~ √n).
-    X ve taban birlikte, 14 günde kaç yanlış uyarı verdiğine bakılarak seçilir.
+    X ve taban birlikte, 30 günde kaç yanlış uyarı verdiğine bakılarak seçilir.
 """
 import contextlib, io, json, time, urllib.request
 from pyspark.sql import SparkSession, functions as F
@@ -21,7 +21,8 @@ sc = spark.sparkContext
 satirlar = []
 
 
-def kaydet(ne, sonuc, birim, nasil, kac=1, veri="4.990.083 satır (Delta)"):
+def kaydet(ne, sonuc, birim, nasil, kac=1, veri=None):
+    veri = veri or f"{N_TABLO:,} satır (Delta)".replace(",", ".")
     satirlar.append(olcum_satiri("A8", ne, sonuc, birim, f"is/a8_olcum.py · {nasil}", kac, veri))
 
 
@@ -52,6 +53,7 @@ def turlar(x):
 
 
 tablo = spark.read.format("delta").load(TABLO)
+N_TABLO = tablo.count()
 kaynaklar = spark.read.option("header", True).csv(BOYUT)
 
 # ── 1. Kusur nedenleri ve join'de düşen satırlar ───────────────────────────
@@ -86,8 +88,8 @@ for k in ("spark.sql.autoBroadcastJoinThreshold", "spark.sql.adaptive.autoBroadc
     spark.conf.set(k, "10485760")
 
 
-# ── 4. Performans (c): bölüm budaması (Toplu 2, 14 gün ↔ 1 gün) + explain-2 ─
-GUN = sorted(r["tarih"] for r in tablo.select("tarih").distinct().collect())[6]      # 14 günün ortası
+# ── 4. Performans (c): bölüm budaması (Toplu 2, 30 gün ↔ 1 gün) + explain-2 ─
+GUN = sorted(r["tarih"] for r in tablo.select("tarih").distinct().collect())[6]      # 30 günün ilk haftasından bir gün
 
 
 def toplu2(gunluk):
@@ -98,7 +100,7 @@ def toplu2(gunluk):
 
 
 print("4) Bölüm budaması")
-for ad, g in [("14 gün (filtresiz)", False), ("1 gün (tarih filtresi)", True)]:
+for ad, g in [("30 gün (filtresiz)", False), ("1 gün (tarih filtresi)", True)]:
     s, _, okunan, _ = olc(lambda: toplu2(g).collect())
     kaydet(f"Toplu 2 süresi · {ad}", ort(s), "s", turlar(s) + f" · okunan {okunan:.2f} MB", TUR)
 buf = io.StringIO()
@@ -127,7 +129,7 @@ for taban in (0, 10, 20, 30):
     d = oran.filter(F.col("beklenen") >= taban)
     r = d.agg(F.count("*").alias("n"), F.max("oran").alias("mx"),
               *[F.sum((F.col("oran") > x).cast("int")).alias(f"x{int(x*100)}") for x in (1.5, 1.75, 2.0, 2.5)]).first()
-    kaydet(f"14 günde yanlış uyarı · taban beklenen ≥ {taban} · X=1,5/1,75/2,0/2,5",
+    kaydet(f"30 günde yanlış uyarı · taban beklenen ≥ {taban} · X=1,5/1,75/2,0/2,5",
            f"{r['x150']} / {r['x175']} / {r['x200']} / {r['x250']}", "kategori-dakika", f"{r['n']} aday · en çok oran {r['mx']:.2f}", 1)
 pay.orderBy(F.desc("pay")).show(20, False)
 pay.coalesce(1).write.mode("overwrite").parquet("s3a://islenmis/haber_esik/")
