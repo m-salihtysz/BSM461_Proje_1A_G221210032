@@ -37,13 +37,22 @@ def ana():
 
 
 @app.get("/api/news")
-def news(q: str = Query("", max_length=200), kategori: str = Query("", max_length=40)):
-    sorgu = {"bool": {"must": [{"multi_match": {"query": q, "fields": ["baslik", "metin"]}}] if q else [],
-                      "filter": [{"term": {"kategori": kategori}}] if kategori else []}}
-    r = sinirli(lambda: es.search(index="haberler", query=sorgu, size=20, track_total_hits=True,
-                                  aggs={"kategori": {"terms": {"field": "kategori"}}}), "Arama")
-    return {"toplam": r["hits"]["total"]["value"], "sure_ms": r["took"], "haberler": [h["_source"] for h in r["hits"]["hits"]],
-            "kategoriler": {b["key"]: b["doc_count"] for b in r["aggregations"]["kategori"]["buckets"]}}
+def news(q: str = Query("", max_length=200), kategori: str = Query("", max_length=40), offset: int = Query(0, ge=0, le=5000)):
+    sorgu = {"multi_match": {"query": q, "fields": ["baslik", "metin"]}} if q else {"match_all": {}}
+    filtre = {"term": {"kategori": kategori}} if kategori else None
+    siralama = ["_score", {"olay_zamani": "desc"}] if q else [{"olay_zamani": "desc"}]
+    r = sinirli(lambda: es.search(
+        index="haberler", query=sorgu, post_filter=filtre, from_=offset, size=20, sort=siralama, track_total_hits=True,
+        aggs={"kategori": {"terms": {"field": "kategori", "size": 20}}, "tum": {"filter": {"match_all": {}}}}), "Arama")
+    kat = {b["key"]: b["doc_count"] for b in r["aggregations"]["kategori"]["buckets"]}
+    return {
+        "toplam": r["hits"]["total"]["value"],
+        "tum_toplam": r["aggregations"]["tum"]["doc_count"],
+        "sure_ms": r["took"],
+        "haberler": [h["_source"] for h in r["hits"]["hits"]],
+        "kategoriler": kat,
+        "tum_kategoriler": kat,
+    }
 
 
 @app.get("/api/gundem")
