@@ -77,7 +77,7 @@ Tek makine sadeleştirmeleri (tek Kafka düğümü, tek kopya, güvenlik kapalı
 
 ### 3.1 Ortam
 ```
-git clone https://github.com/yonzbro/BSM461_Proje_1A_G221210032
+git clone https://github.com/m-salihtysz/BSM461_Proje_1A_G221210032
 cd BSM461_Proje_1A_G221210032
 docker compose --profile servis up -d --build
 docker compose exec araclar python araclar/dogrula.py

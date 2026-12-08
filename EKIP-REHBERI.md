@@ -202,18 +202,18 @@ Bunların arkasında **üçümüz de durabilmeliyiz**. "Onay" sütunundaki karar
 | Karar | Gerekçe (ölçüm) | Rapor | Onay |
 |---|---|---|---|
 | Dört soru | Kart + ilk veri incelemesi | §2 | kabul edildi |
-| Parquet + gzip | En küçük ve en hızlı: 108,0 MB, 0,742 s | §5.1 | ☐ bekliyor |
-| `tarih=` dizinleri | Sorgular tarih aralıklı; saklama günle silinir | §5.2 | ☐ bekliyor |
-| Mimari şema ve garanti tablosu | – | §3 | ☐ bekliyor |
-| (kaynak, tarih) bileşik anahtar | 6,35 → 3,64 s | §6 | ☐ bekliyor |
-| Kusurluyu at değil işaretle | Kart: sıfır kayıp | §7 | ☐ bekliyor |
-| Broadcast join | 3,5–3,7 kat hızlı | §7 | ☐ bekliyor |
-| X = 2, taban ≥ 20 | 0 yanlış uyarı | §7 | ☐ bekliyor |
-| Boş kategori → "bilinmiyor" | 2.054 satır, Delta sürüm 1 | §5.3 | ☐ bekliyor |
-| 4 Kafka bölümü | En dolu bölüm %45,0'a iner (alt sınır) | §8.1 | ☐ bekliyor |
-| S3 checkpoint + 10 s tetik | Dayanıklılık; yığın 4,93 s ≪ 600 s | §8.3 | ☐ bekliyor |
-| 3 dk watermark | Sıfır kayıp + 1 dk pay | §8.4 | ☐ bekliyor |
-| MongoDB modeli ve indeksler | p99 < 5 ms | §9.1 | ☐ bekliyor |
+| Parquet + gzip | En küçük ve en hızlı: 108,0 MB, 0,742 s | §5.1 | ☑ onaylandı |
+| `tarih=` dizinleri | Sorgular tarih aralıklı; saklama günle silinir | §5.2 | ☑ onaylandı |
+| Mimari şema ve garanti tablosu | – | §3 | ☑ onaylandı |
+| (kaynak, tarih) bileşik anahtar | 6,35 → 3,64 s | §6 | ☑ onaylandı |
+| Kusurluyu at değil işaretle | Kart: sıfır kayıp | §7 | ☑ onaylandı |
+| Broadcast join | 3,5–3,7 kat hızlı | §7 | ☑ onaylandı |
+| X = 2, taban ≥ 20 | 0 yanlış uyarı | §7 | ☑ onaylandı |
+| Boş kategori → "bilinmiyor" | 2.054 satır, Delta sürüm 1 | §5.3 | ☑ onaylandı |
+| 4 Kafka bölümü | En dolu bölüm %45,0'a iner (alt sınır) | §8.1 | ☑ onaylandı |
+| S3 checkpoint + 10 s tetik | Dayanıklılık; yığın 4,93 s ≪ 600 s | §8.3 | ☑ onaylandı |
+| 3 dk watermark | Sıfır kayıp + 1 dk pay | §8.4 | ☑ onaylandı |
+| MongoDB modeli ve indeksler | p99 < 5 ms | §9.1 | ☑ onaylandı |
 
 ## 6. Bilinen zayıflıklar
 
@@ -226,7 +226,7 @@ Bunları rapor da açıkça yazıyor. Sorulursa saklamayın; ölçüp bildiğimi
 - **S3 bağımlılığı:** S3 durursa akış da durur (K2'de ölçüldü, kayıp yok).
 - **Denemediklerimiz:** MongoDB'nin durması, S3 diskinin kaybı.
 - **Kafka dengesi:** 4 bölümden biri boş kalıyor; üretimde anahtar `haber_id` olmalı.
-- **Kit sınırı:** Her bileşen tek kopya. Üretimde ne olacağı §3 Tablo 3.2'de.
+- **Kit sınırı:** Her bileşen tek kopya. Üretimde ne olacağı §3 Tablo 3.3'te.
 
 ## 7. Hocanın sorabileceği sorular
 

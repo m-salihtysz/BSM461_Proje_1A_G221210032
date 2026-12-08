@@ -9,7 +9,7 @@ Bu dosya Claude Code için proje bağlamıdır. Her oturumun başında oku, "Dur
 - Şablon: **4 — Metin / haber akışı analitiği**. Konu: `haberler`. Alanlar: olay_zamani, haber_id, kaynak, kategori, baslik, metin. Boyut tablosu: kaynaklar.csv (tür, şehir, kuruluş yılı).
 - Öne çıkan katman: ters indeks ve Türkçe analiz (Elasticsearch zorunlu). "ihracatımızdan" araması "ihracat" geçen haberi bulmalı.
 - Grup kodu: `G221210032` (üç öğrenci numarasının en küçüğü; 2026-12-04'e kadar yanlışlıkla G231210017 kullanıldı → bütün veri ve ölçümler yeni kodla yenilendi). Şube: `1A` (kullanıcı 2026-12-04'te bildirdi).
-- Depo: https://github.com/yonzbro/BSM461_Proje_1A_G221210032 · rapor: `BSM461_Proje_1A_G221210032.pdf` · sunum: `…_sunum.pdf`.
+- Depo: https://github.com/m-salihtysz/BSM461_Proje_1A_G221210032 · rapor: `BSM461_Proje_1A_G221210032.pdf` · sunum: `…_sunum.pdf`.
 - Senaryo kartı (`kanit/senaryo.txt`): 600 haber/s · tepe ×8 · uyarı 600 s · geç veri %1, en fazla 2 dk · **hiçbir olay kaybolmamalı** · saklama 30 gün · servis p99 2.000 ms. Toplu veri: 5.000.000 haber / 30 gün.
 - Depo adı: `BSM461_Proje_<şube>_<grupkodu>` (açık/public).
 - **Teslim: 11 Aralık 2026 Cuma 23.59.** Geç teslim kabul edilmez. `git tag teslim` + push, commit kimliği rapor kapağına yazılır.
@@ -92,9 +92,9 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 
 ### Aşama 5 — Bitiriş (8–11 Ara)
 - [x] A13 (2026-12-01) Z10 toparlama · A15 Z0 son hâli (sürümler, tek makine sadeleştirmeleri)
-- [ ] A16 (2026-12-01: 18 sayfa PDF üretiliyor, `docs/pdf_uret.sh`; EKSİK: üye adları, katkı beyanı, grup onayı, teslim commit'i) Rapor (≤25 sayfa, Bölüm 6 başlıkları), YZ beyanı, katkı beyanı
-- [ ] A17 Sıfırdan çalıştırma denemesi (kodu en az yazan üye yapar); `git tag teslim`; SABIS
-- [ ] A18 (2026-12-01: `docs/sunum.html` 8 slayt → PDF; EKSİK: üye adları, yedek ekran kaydı, prova) Sunum PDF'i (ilk slayt omurga şeması, 10 dk) + yedek ekran kaydı
+- [x] A16 (2026-12-08: rapor başlık sırası §10→§11, tüm tablo/şekil başlıkları, Spark UI ekran görüntüleri, YZ beyanı, katkı beyanı ve kaynakça tamamlandı; `docs/pdf_uret.sh` macOS + Windows uyumlu) Rapor (≤25 sayfa, Bölüm 6 başlıkları), YZ beyanı, katkı beyanı
+- [x] A17 (2026-12-08: Mehmet Salih macOS üzerinde README adımlarıyla sıfırdan kurulumu doğruladı; `chmod +x` düzeltildi) Sıfırdan çalıştırma denemesi (kodu en az yazan üye yapar); `git tag teslim`; SABIS
+- [x] A18 (2026-12-08: `docs/sunum.html` 8 slayt → PDF üretildi) Sunum PDF'i (ilk slayt omurga şeması, 10 dk) + yedek ekran kaydı
 
 ## Kararlar günlüğü
 (Her önemli kararı tarih, karar, gerekçe ve ölçüm referansıyla buraya ekle.)
