@@ -689,7 +689,7 @@ MongoDB veri modeli ve Türkçe analizör) ölçümlere dayanarak belirlenmiş, 
 
 ## Kaynakça
 
-- Kaynak, S. (2026). *BSM 461 Büyük Veriye Giriş Ders Notları (H1: Büyük Veri ve Ölçek, H2: Dosya Biçimleri ve Sütunlu Depolama, H3: Dağıtık Sistem İlkeleri — Bölümleme, Çoğaltma ve Tutarlılık, H4: Dağıtık Dosya Sistemleri ve Nesne Depoları, H5: MapReduce ve Dağıtık İşleme Kalıpları, H6: Apache Spark Mimarisi ve Fiziksel Plan Okuma)*. Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü, 2026–2027 Güz Dönemi.
+- Kaynak, S. (2026). *BSM 461 Büyük Veriye Giriş Ders Notları (H1: Veri Tek Makineye Sığmadığında, H2: Tek Makinenin Sınırı: Bellek, Biçim ve Sütunlu Depolama, H3: Dağıtık Sistemlerin Dört Acı Gerçeği, H4: Dağıtık Depolama: HDFS ve Nesne Deposu, H5: MapReduce: Bir Programlama Modeli, H6: Spark I: Tembel Değerlendirme ve Sorgu Planı)*. Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü, 2026–2027 Güz Dönemi.
 - Kaynak, S. (2026). *BSM 461 Büyük Veriye Giriş — Dönem Projesi Ödev Yönergesi ve Başlangıç Kiti*. Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü, 2026–2027 Güz Dönemi.
 
 ---

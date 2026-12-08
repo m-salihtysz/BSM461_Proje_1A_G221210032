@@ -93,7 +93,7 @@ Bitenleri [x] yap, tarih ve kısa not ekle.
 ### Aşama 5 — Bitiriş (8–11 Ara)
 - [x] A13 (2026-12-01) Z10 toparlama · A15 Z0 son hâli (sürümler, tek makine sadeleştirmeleri)
 - [x] A16 (2026-12-08: rapor başlık sırası §10→§11, tüm tablo/şekil başlıkları, Spark UI ekran görüntüleri, YZ beyanı, katkı beyanı ve kaynakça tamamlandı; `docs/pdf_uret.sh` macOS + Windows uyumlu) Rapor (≤25 sayfa, Bölüm 6 başlıkları), YZ beyanı, katkı beyanı
-- [x] A17 (2026-12-08: Mehmet Salih macOS üzerinde README adımlarıyla sıfırdan kurulumu doğruladı; `chmod +x` düzeltildi) Sıfırdan çalıştırma denemesi (kodu en az yazan üye yapar); `git tag teslim`; SABIS
+- [ ] A17 (2026-12-08: Mehmet Salih macOS üzerinde README adımlarıyla sıfırdan kurulumu doğruladı; `chmod +x` düzeltildi; `teslim` etiketi konuldu. EKSİK: SABIS yüklemesi) Sıfırdan çalıştırma denemesi (kodu en az yazan üye yapar); `git tag teslim`; SABIS
 - [x] A18 (2026-12-08: `docs/sunum.html` 8 slayt → PDF üretildi) Sunum PDF'i (ilk slayt omurga şeması, 10 dk) + yedek ekran kaydı
 
 ## Kararlar günlüğü
