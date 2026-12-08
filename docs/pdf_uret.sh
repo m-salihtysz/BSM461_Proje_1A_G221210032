@@ -27,7 +27,9 @@ if [ -z "$TARAYICI" ]; then
 fi
 
 # Rapor Markdown -> HTML (pandoc varsa pandoc, yoksa yerleşik Python dönüştürücü)
-python3 - "$COMMIT_HASH" "$AD" <<'PY'
+# Windows: python3 çoğu zaman Microsoft Store kısayoludur ve çalışmaz → python
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+"$PY" - "$COMMIT_HASH" "$AD" <<'PY'
 import html, re, sys
 
 commit_hash, title = sys.argv[1], sys.argv[2]
