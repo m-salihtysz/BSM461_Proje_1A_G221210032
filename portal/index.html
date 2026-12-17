@@ -64,9 +64,21 @@
     color: #166534;
     background: #dcfce7;
     border: 1px solid #bbf7d0;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    font-weight: 500;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all .15s;
+  }
+  .canli-rozet.duraklatildi {
+    color: #475569;
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+  }
+  .canli-rozet.duraklatildi .nokta {
+    background: #64748b;
+    animation: none;
   }
   .nokta {
     width: 7px;
@@ -303,7 +315,27 @@
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 14px 16px;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color .25s, box-shadow .25s, background-color .6s;
+  }
+  article.haber-kart.yeni-geldi {
+    border-color: #86efac;
+    background: #f0fdf4;
+    animation: kayarakGel .42s cubic-bezier(.16, 1, .3, 1);
+  }
+  @keyframes kayarakGel {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .etiket-canli {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
   }
   article.haber-kart:hover {
     border-color: #cbd5e1;
@@ -511,10 +543,10 @@
       <h1 id="baslikLogo" title="Tüm haberlere dön">Haber Portalı</h1>
       <span>Türkçe Haber Akışı · Elasticsearch &amp; MongoDB</span>
     </div>
-    <div class="canli-rozet" title="Gündem ve hız uyarıları 5 saniyede bir güncellenir">
+    <button type="button" class="canli-rozet" id="canliBtn" title="Canlı haber akışını duraklatmak / sürdürmek için tıklayın">
       <span class="nokta"></span>
       <span id="sonYenileme">Canlı akış bağlı</span>
-    </div>
+    </button>
   </header>
 
   <div class="arama-kart">
@@ -596,6 +628,12 @@ let yuklenenAdet = 0;
 let sonToplam = 0;
 let sonTumKategoriler = {};
 let sonTumToplam = 0;
+let canliAcik = true;
+let gorunenAnahtarlar = new Set();
+
+function haberAnahtari(h) {
+  return `${h.haber_id || ''}|${h.olay_zamani || ''}|${h.baslik || ''}`;
+}
 
 function katBilgi(k) {
   return KAT_STIL[k] || { ad: k || 'Diğer', renk: '#64748b', arka: '#f1f5f9', yazi: '#334155' };
@@ -605,7 +643,7 @@ function tarihBicimle(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 async function al(u) {
@@ -670,9 +708,18 @@ function kategorileriCiz(katSayilari, tumToplam) {
   serit.replaceChildren(...ogeler);
 }
 
-function haberKarti(h) {
-  const a = el('article', '', 'haber-kart');
+function haberKarti(h, yeniMi = false) {
+  const a = el('article', '', 'haber-kart' + (yeniMi ? ' yeni-geldi' : ''));
+  a.dataset.anahtar = haberAnahtari(h);
   const meta = el('div', '', 'haber-meta');
+  if (yeniMi) {
+    const canliEtiket = el('span', 'YENİ', 'etiket-canli');
+    meta.append(canliEtiket);
+    setTimeout(() => {
+      a.classList.remove('yeni-geldi');
+      canliEtiket.remove();
+    }, 6000);
+  }
   const kb = katBilgi(h.kategori);
   const katBtn = el('button', kb.ad, 'etiket-kat');
   katBtn.type = 'button';
@@ -698,8 +745,19 @@ function haberKarti(h) {
   return a;
 }
 
+function ozetGuncelle(j) {
+  const parcalar = [];
+  if (aktifSorgu) parcalar.push(`"${aktifSorgu}"`);
+  else parcalar.push('Canlı haber akışı');
+  if (aktifKategori) parcalar.push(katBilgi(aktifKategori).ad);
+  $('ozet').textContent = `${parcalar.join(' · ')} — ${j.toplam.toLocaleString('tr-TR')} haber · ${j.sure_ms} ms`;
+}
+
 async function haberleriYukle(sifirla = true) {
-  if (sifirla) yuklenenAdet = 0;
+  if (sifirla) {
+    yuklenenAdet = 0;
+    gorunenAnahtarlar.clear();
+  }
   $('temizleBtn').hidden = !$('q').value;
   $('sifirlaBtn').hidden = !(aktifSorgu || aktifKategori);
   ornekleriCiz();
@@ -717,14 +775,12 @@ async function haberleriYukle(sifirla = true) {
     sonTumToplam = j.tum_toplam ?? j.toplam;
 
     kategorileriCiz(sonTumKategoriler, sonTumToplam);
+    ozetGuncelle(j);
 
-    const parcalar = [];
-    if (aktifSorgu) parcalar.push(`"${aktifSorgu}"`);
-    else parcalar.push('Son haberler');
-    if (aktifKategori) parcalar.push(katBilgi(aktifKategori).ad);
-    $('ozet').textContent = `${parcalar.join(' · ')} — ${j.toplam.toLocaleString('tr-TR')} haber · ${j.sure_ms} ms`;
-
-    const kartlar = j.haberler.map(haberKarti);
+    const kartlar = j.haberler.map(h => {
+      gorunenAnahtarlar.add(haberAnahtari(h));
+      return haberKarti(h, false);
+    });
     if (sifirla) {
       if (kartlar.length) $('sonuc').replaceChildren(...kartlar);
       else $('sonuc').replaceChildren(el('div', 'Bu filtreye uygun haber bulunamadı.', 'bos'));
@@ -739,6 +795,39 @@ async function haberleriYukle(sifirla = true) {
     $('dahaFazla').hidden = true;
     $('sonuc').replaceChildren(el('p', e.message, 'hata'));
   }
+}
+
+async function canliHaberTazele() {
+  if (!canliAcik || yuklenenAdet > 20 || document.hidden) return;
+  const params = new URLSearchParams();
+  if (aktifSorgu) params.set('q', aktifSorgu);
+  if (aktifKategori) params.set('kategori', aktifKategori);
+  try {
+    const j = await al('/api/news?' + params.toString());
+    sonToplam = j.toplam;
+    sonTumKategoriler = j.tum_kategoriler || j.kategoriler || {};
+    sonTumToplam = j.tum_toplam ?? j.toplam;
+    kategorileriCiz(sonTumKategoriler, sonTumToplam);
+    ozetGuncelle(j);
+
+    const yeniler = j.haberler.filter(h => !gorunenAnahtarlar.has(haberAnahtari(h)));
+    if (!yeniler.length) return;
+
+    const liste = $('sonuc');
+    if (liste.querySelector('.bos, .hata')) liste.replaceChildren();
+
+    /* En eskiden en yeniye doğru üste ekle ki sıra bozulmasın */
+    for (let i = yeniler.length - 1; i >= 0; i--) {
+      const h = yeniler[i];
+      gorunenAnahtarlar.add(haberAnahtari(h));
+      liste.prepend(haberKarti(h, true));
+    }
+    while (liste.children.length > 20) {
+      liste.lastElementChild.remove();
+    }
+    yuklenenAdet = liste.children.length;
+    $('dahaFazla').hidden = !(yuklenenAdet < sonToplam && yuklenenAdet > 0);
+  } catch (_) {}
 }
 
 function yenile() {
@@ -790,8 +879,15 @@ function yenile() {
     });
   });
 
-  $('sonYenileme').textContent = 'Canlı · ' + new Date().toLocaleTimeString('tr-TR');
+  $('sonYenileme').textContent = (canliAcik ? 'Canlı · ' : 'Duraklatıldı · ') + new Date().toLocaleTimeString('tr-TR');
 }
+
+$('canliBtn').onclick = () => {
+  canliAcik = !canliAcik;
+  $('canliBtn').classList.toggle('duraklatildi', !canliAcik);
+  $('sonYenileme').textContent = (canliAcik ? 'Canlı · ' : 'Duraklatıldı · ') + new Date().toLocaleTimeString('tr-TR');
+  if (canliAcik) canliHaberTazele();
+};
 
 /* Olay dinleyicileri */
 $('f').onsubmit = e => {
@@ -852,6 +948,7 @@ kategorileriCiz({}, undefined);
 haberleriYukle(true);
 yenile();
 setInterval(yenile, 5000);
+setInterval(canliHaberTazele, 2500);
 </script>
 </body>
 </html>

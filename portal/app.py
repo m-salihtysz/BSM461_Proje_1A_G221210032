@@ -40,7 +40,7 @@ def ana():
 def news(q: str = Query("", max_length=200), kategori: str = Query("", max_length=40), offset: int = Query(0, ge=0, le=5000)):
     sorgu = {"multi_match": {"query": q, "fields": ["baslik", "metin"]}} if q else {"match_all": {}}
     filtre = {"term": {"kategori": kategori}} if kategori else None
-    siralama = ["_score", {"olay_zamani": "desc"}] if q else [{"olay_zamani": "desc"}]
+    siralama = [{"olay_zamani": "desc"}, "_score"] if q else [{"olay_zamani": "desc"}]
     r = sinirli(lambda: es.search(
         index="haberler", query=sorgu, post_filter=filtre, from_=offset, size=20, sort=siralama, track_total_hits=True,
         aggs={"kategori": {"terms": {"field": "kategori", "size": 20}}, "tum": {"filter": {"match_all": {}}}}), "Arama")
